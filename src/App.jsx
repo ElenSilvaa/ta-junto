@@ -6,7 +6,8 @@ import { TabBar } from './components/ui'
 import { ClientHome, ClientSearch, CategoryList, ProProfile, QuoteRequest, Requests, RequestDetail } from './pages/client'
 import { ProDashboard, Opportunity, ProArea } from './pages/pro'
 import { Welcome, Chats, Chat, Account } from './pages/shared'
-import { SignIn, Register, Plans, Loading } from './pages/account'
+import { SignIn, Register, Plans, Loading, DeleteAccount } from './pages/account'
+import { Terms, Privacy } from './pages/legal'
 import { Admin } from './pages/admin'
 
 // Telas principais mostram a barra de abas; telas de detalhe não.
@@ -30,10 +31,10 @@ export default function App() {
   if (loading) return <div className="app"><Loading /></div>
 
   // Logou mas ainda não completou o cadastro
-  const mustRegister = user && !profile && !['/cadastro', '/entrar', '/planos'].includes(pathname)
+  const mustRegister = user && !profile && !['/cadastro', '/entrar', '/planos', '/termos', '/privacidade', '/conta/excluir'].includes(pathname)
 
   const home = state.role === 'profissional' ? '/painel' : '/inicio'
-  const open = ['/entrar', '/cadastro', '/planos']
+  const open = ['/entrar', '/cadastro', '/planos', '/termos', '/privacidade']
 
   if (!state.role && !user && !open.includes(pathname)) {
     return <div className="app"><Welcome /></div>
@@ -48,6 +49,9 @@ export default function App() {
           <Route path="/entrar" element={<SignIn />} />
           <Route path="/cadastro" element={<Register />} />
           <Route path="/planos" element={<Plans />} />
+          <Route path="/termos" element={<Terms />} />
+          <Route path="/privacidade" element={<Privacy />} />
+          <Route path="/conta/excluir" element={<DeleteAccount />} />
           {/* Cliente */}
           <Route path="/inicio" element={<ClientHome />} />
           <Route path="/buscar" element={<ClientSearch />} />

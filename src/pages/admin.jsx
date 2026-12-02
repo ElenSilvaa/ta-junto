@@ -8,6 +8,8 @@ import { PLANS, planById, priceLabel, BADGES, STATUS_PRO } from '../config/plans
 import { Logo, catById } from '../components/ui'
 import { money } from '../store'
 
+// Plano pago vale 30 dias a partir da ativação (ver Termos de uso)
+const planEnd = p => p.plan !== 'free' && p.planSince?.toDate ? new Date(p.planSince.toDate().getTime() + 30 * 864e5) : null
 const fmtDate = ts => ts?.toDate ? ts.toDate().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
 const fmtDoc = (t, n = '') => t === 'CPF'
   ? n.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
@@ -127,7 +129,7 @@ export function Admin() {
                     </div>
                     <span style={{ display: 'grid', gap: 4, justifyItems: 'end' }}>
                       <span className={`badge ${tone}`}>{label}</span>
-                      <span className="meta">{planById(p.plan).name}{p.planRequested && p.planRequested !== p.plan ? ` → ${planById(p.planRequested).name}` : ''}</span>
+                      <span className="meta">{planById(p.plan).name}{p.planRequested && p.planRequested !== p.plan ? ` → ${planById(p.planRequested).name}` : ''}{planEnd(p) && planEnd(p) < new Date() ? ' · vencido' : ''}</span>
                     </span>
                   </button>
                 )
@@ -212,10 +214,11 @@ function ProDetail({ p, onClose }) {
 
       <div className="detail-sec">
         <h3>Plano</h3>
+        {planEnd(p) && <p className="meta">{planById(p.plan).name} desde {fmtDate(p.planSince)} · {planEnd(p) < new Date() ? <b style={{ color: '#b8391b' }}>venceu em {planEnd(p).toLocaleDateString('pt-BR')}</b> : <>vence em {planEnd(p).toLocaleDateString('pt-BR')}</>}</p>}
         {p.planRequested && p.planRequested !== p.plan && (
           <div className="card" style={{ background: 'var(--lima)', boxShadow: 'none', marginBottom: 10 }}>
             <b>Pediu o {planById(p.planRequested).name}</b> ({priceLabel(planById(p.planRequested).price)}/mês). Confira o pagamento no app da InfinitePay antes de ativar.
-            <button className="btn dark sm" style={{ marginTop: 8 }} disabled={busy} onClick={() => act({ plan: p.planRequested, planRequested: null, planSince: serverTimestamp() }, 'Plano ativado')}>Pagamento confirmado: ativar</button>
+            <button className="btn dark sm" style={{ marginTop: 8 }} disabled={busy} onClick={() => act({ plan: p.planRequested, planRequested: null, planSince: serverTimestamp() }, 'Plano ativado')}>Pagamento confirmado: ativar por 30 dias</button>
           </div>
         )}
         <div className="chips" style={{ margin: 0, padding: 0 }}>

@@ -12,12 +12,12 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 - ✅ Planos Free / Pro / Premium com pagamento por link da InfinitePay
 - ✅ Backoffice: aprovar, pedir ajustes, suspender, selos e ativação de plano
 - ✅ Pedido de orçamento, orçamento, aceite e conversa em tempo real
-- ✅ Regras de segurança com 25 testes automáticos (`npm run test:rules`)
+- ✅ Regras de segurança com 27 testes automáticos (`npm run test:rules`)
 
 ## 🔴 Obrigatório antes de abrir ao público
-1. **Termos de uso e Política de privacidade (LGPD)** — páginas no app, link no cadastro e no rodapé. Dizem quais dados coletamos, para quê, por quanto tempo e como pedir exclusão. Exige um e-mail de contato.
-2. **Excluir minha conta** — botão em Conta que apaga ou anonimiza os dados (direito garantido pela LGPD).
-3. **Avisos de pedido novo e de mensagem nova** — hoje o prestador só vê o pedido se abrir o app. Sem aviso, o cliente fica sem resposta. Caminho grátis: e-mail pelo Netlify Functions + um serviço de e-mail com plano gratuito.
+1. ✅ **Termos de uso e Política de privacidade (LGPD)** — páginas prontas em `/termos` e `/privacidade`, com link no cadastro e na Conta. E-mail de contato: elensilvadesign@gmail.com. Vale revisão de um advogado quando crescer.
+2. ✅ **Excluir minha conta** — em Conta → Excluir minha conta: pede a senha de novo, apaga perfil, documento e avisos, cancela pedidos abertos e tira o nome das conversas.
+3. 🟠 **Avisos de pedido novo, orçamento, aceite e mensagem** — código pronto (push pelo Firebase + função no Netlify). **Falta configurar** a chave Web Push e a conta de serviço (passo a passo no README).
 4. **Ícone final do app** — trocar `public/icon.svg` e gerar os PNG de 192 e 512 px (Android e iPhone).
 5. **Tirar os perfis de exemplo** — antes disso, aprovar os primeiros prestadores reais (meta: 10 a 20 em Cajamar, em categorias diferentes).
 6. **Denunciar e bloquear** — botão para o cliente ou o prestador denunciar uma conversa ou perfil, e a denúncia aparecer no backoffice.

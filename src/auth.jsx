@@ -47,6 +47,9 @@ const ERRORS = {
   'auth/popup-closed-by-user': 'Login com Google cancelado.',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.',
   'auth/network-request-failed': 'Sem conexão. Verifique sua internet.',
+  'auth/requires-recent-login': 'Por segurança, entre de novo e repita a ação.',
+  'auth/user-mismatch': 'Use a mesma conta Google com que você entrou no app.',
+  'auth/missing-password': 'Digite sua senha.',
   'permission-denied': 'Sem permissão para essa ação.'
 }
 export const errorText = e => ERRORS[e?.code] || 'Algo deu errado. Tente de novo.'

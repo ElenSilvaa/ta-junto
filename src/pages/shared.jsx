@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Send, Search, Briefcase, ShieldCheck, Heart } from 'lucide-react'
 import { useStore, proById } from '../store'
 import { Logo, TopBar, Avatar, Empty, ProCard } from '../components/ui'
 import { useAuth, toCard, initialsOf, errorText } from '../auth'
 import { planById } from '../config/plans'
+import { PushCard } from '../components/PushCard'
 import { timeAgo } from '../store'
 import { useConversations, useConversation, useMessages, sendMessage, markRead, isUnreadConv } from '../data/live'
 
@@ -204,6 +205,7 @@ export function Account() {
             : <button className="btn soft" onClick={() => nav('/cadastro?perfil=cliente')}>Meus dados</button>}
           {realPro && <button className="btn soft" onClick={() => nav('/planos')}>Planos</button>}
           {isAdmin && <button className="btn dark" onClick={() => nav('/admin')}><ShieldCheck size={18} /> Backoffice da equipe</button>}
+          <PushCard variant="setting" />
         </section>
       )}
 
@@ -220,7 +222,12 @@ export function Account() {
           ? <button className="btn soft" onClick={async () => { await logout(); setRole(null); nav('/', { replace: true }) }}>Sair da conta</button>
           : <button className="btn soft" onClick={() => { setRole(null); nav('/', { replace: true }) }}>Voltar para a tela inicial</button>}
       </section>
-      <p className="demo-note">TÁ JUNTO · versão 0.3</p>
+      <p className="demo-note" style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <Link className="link" to="/termos">Termos de uso</Link>
+        <Link className="link" to="/privacidade">Privacidade</Link>
+        {user && <Link className="link" style={{ color: 'var(--muted)' }} to="/conta/excluir">Excluir minha conta</Link>}
+      </p>
+      <p className="demo-note">TÁ JUNTO · versão 0.4</p>
     </main>
   )
 }

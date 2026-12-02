@@ -7,7 +7,7 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails
 } from '@firebase/rules-unit-testing'
 import {
-  doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, writeBatch, increment, serverTimestamp
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch, increment, serverTimestamp
 } from 'firebase/firestore'
 
 let env
@@ -238,4 +238,21 @@ test('dados privados e perfis de usuários ficam protegidos', async () => {
   await assertFails(getDoc(doc(as('bia'), 'users/ana')))
   await assertFails(getDocs(query(collection(anon(), 'pros'))))
   await assertSucceeds(getDocs(query(collection(anon(), 'pros'), where('status', '==', 'aprovado'))))
+})
+
+/* ---------------- Excluir conta e avisos ---------------- */
+
+test('pessoa apaga o próprio perfil e cadastro, mas não o de outra', async () => {
+  await assertSucceeds(deleteDoc(doc(as('ana'), 'users/ana')))
+  await assertSucceeds(deleteDoc(doc(as('bia'), 'pros/bia')))
+  await assertFails(deleteDoc(doc(as('ana'), 'pros/caio')))
+})
+
+test('código de aviso: só o dono grava, lê e apaga', async () => {
+  await assertSucceeds(setDoc(doc(as('ana'), 'pushTokens/tok-ana'), { uid: 'ana', ua: 'x', updatedAt: serverTimestamp() }))
+  await assertFails(setDoc(doc(as('bia'), 'pushTokens/tok-ana'), { uid: 'bia', ua: 'x', updatedAt: serverTimestamp() }))
+  await assertFails(setDoc(doc(as('bia'), 'pushTokens/tok-x'), { uid: 'ana', ua: 'x', updatedAt: serverTimestamp() }))
+  await assertFails(getDoc(doc(as('bia'), 'pushTokens/tok-ana')))
+  await assertSucceeds(getDocs(query(collection(as('ana'), 'pushTokens'), where('uid', '==', 'ana'))))
+  await assertSucceeds(deleteDoc(doc(as('ana'), 'pushTokens/tok-ana')))
 })

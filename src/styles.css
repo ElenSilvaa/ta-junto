@@ -321,3 +321,11 @@ button.admin-row:hover, .admin-row.on { background: var(--indigo-soft); }
 
 .group-title { font-size: 14px; font-weight: 700; color: var(--muted); margin: 4px 0 8px; font-family: var(--font-text); letter-spacing: 0; }
 .cats.list .cat { font-size: 14px; }
+
+/* ---------- Termos e privacidade ---------- */
+.legal { line-height: 1.6; }
+.legal h2 { font-size: 17px; margin: 22px 0 8px; }
+.legal p { margin-bottom: 10px; font-size: 15px; }
+.legal ul { padding-left: 20px; margin: 0 0 10px; display: grid; gap: 6px; font-size: 15px; }
+
+.push-card { display: flex; gap: 12px; align-items: flex-start; background: var(--lima); color: var(--indigo); box-shadow: none; }

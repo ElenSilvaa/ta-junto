@@ -7,9 +7,10 @@
 import { useEffect, useState } from 'react'
 import {
   collection, doc, query, where, orderBy, onSnapshot, writeBatch, serverTimestamp,
-  increment, updateDoc, setDoc, limit
+  increment, updateDoc, setDoc, limit, getDocs, deleteDoc
 } from 'firebase/firestore'
 import { db, auth } from '../firebase'
+import { notify } from '../push'
 
 // Mês atual no formato AAAAMM (o mesmo que as regras de segurança calculam)
 export const nowYm = () => { const d = new Date(); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1 }
@@ -67,13 +68,15 @@ export async function createRequest({ uid, clientName, data }) {
     status: 'aberto', quoteCount: 0, acceptedProId: null,
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   })
+  notify('new_request', { requestId: ref.id })
   return ref.id
 }
 
-export function acceptQuote(requestId, proId) {
-  return updateDoc(doc(db, 'requests', requestId), {
+export async function acceptQuote(requestId, proId) {
+  await updateDoc(doc(db, 'requests', requestId), {
     status: 'fechado', acceptedProId: proId, updatedAt: serverTimestamp()
   })
+  notify('accepted', { requestId })
 }
 
 export function cancelRequest(requestId) {
@@ -139,6 +142,7 @@ export async function sendQuote({ request, pro, value, message, isNew }) {
     b.update(qRef, data)
   }
   await b.commit()
+  notify(isNew ? 'new_quote' : 'updated_quote', { requestId: request.id })
 }
 
 export const quotesUsedThisMonth = pro => (pro?.quotesMonth?.ym === nowYm() ? pro.quotesMonth.count : 0)
@@ -192,6 +196,7 @@ export async function sendMessage({ conv, clientId, clientName, proId, proName, 
   }, { merge: true })
   b.set(doc(collection(db, 'conversations', id, 'messages')), { from: uid, text, at: serverTimestamp() })
   await b.commit()
+  notify('new_message', { convId: id })
   return id
 }
 
@@ -203,3 +208,32 @@ export function markRead(conv) {
 
 export const isUnreadConv = (c, uid) =>
   !!c.lastFrom && c.lastFrom !== uid && tsMs(c.lastAt) > tsMs(c.readBy?.[uid] || 0)
+
+/* ---------------- Excluir conta (LGPD) ---------------- */
+
+// Apaga os dados da pessoa e depois a conta de login.
+// Antes de chamar, a pessoa precisa ter feito login de novo (reautenticação).
+export async function deleteMyData() {
+  const uid = auth.currentUser.uid
+
+  // Pedidos em aberto viram "cancelado"
+  const reqs = await getDocs(query(collection(db, 'requests'), where('clientId', '==', uid)))
+  for (const d of reqs.docs) {
+    if (['aberto', 'orcado'].includes(d.data().status)) {
+      await updateDoc(d.ref, { status: 'cancelado', updatedAt: serverTimestamp() }).catch(() => {})
+    }
+  }
+  // Nome removido das conversas
+  const convs = await getDocs(query(collection(db, 'conversations'), where('members', 'array-contains', uid)))
+  for (const d of convs.docs) {
+    const field = d.data().clientId === uid ? 'clientName' : 'proName'
+    await updateDoc(d.ref, { [field]: 'Conta excluída' }).catch(() => {})
+  }
+  // Códigos de aviso do celular
+  const toks = await getDocs(query(collection(db, 'pushTokens'), where('uid', '==', uid)))
+  for (const d of toks.docs) await deleteDoc(d.ref).catch(() => {})
+  // Perfil, cadastro de prestador e documento
+  for (const path of [`prosPrivate/${uid}`, `pros/${uid}`, `users/${uid}`]) {
+    await deleteDoc(doc(db, path)).catch(() => {})
+  }
+}

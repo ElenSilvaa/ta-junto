@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { Check, X, Plus, Trash2, ShieldCheck, Sparkles } from 'lucide-react'
 import { db } from '../firebase'
+import { GoogleAuthProvider, EmailAuthProvider, reauthenticateWithPopup, reauthenticateWithCredential, deleteUser } from 'firebase/auth'
+import { deleteMyData } from '../data/live'
 import { useAuth, errorText } from '../auth'
 import { useStore } from '../store'
 import { CATEGORIES } from '../data/mock'
@@ -91,7 +93,7 @@ export function SignIn() {
         <button className="btn primary" disabled={busy}>{busy ? 'Aguarde…' : mode === 'criar' ? 'Criar conta' : 'Entrar'}</button>
       </form>
       <p className="hint" style={{ textAlign: 'center', marginTop: 16 }}>
-        Ao continuar você concorda com os termos de uso e a política de privacidade da TÁ JUNTO.
+        Ao continuar você concorda com os <Link className="link" to="/termos">Termos de uso</Link> e a <Link className="link" to="/privacidade">Política de privacidade</Link> da TÁ JUNTO.
       </p>
       {perfil === 'cliente'
         ? <p style={{ textAlign: 'center', marginTop: 10 }}><Link className="link" to="/entrar?perfil=profissional">Sou prestador de serviço</Link></p>
@@ -401,3 +403,60 @@ export function Plans() {
   )
 }
 
+
+/* ---------------- Excluir conta ---------------- */
+export function DeleteAccount() {
+  const nav = useNavigate()
+  const { user } = useAuth()
+  const { setRole } = useStore()
+  const [confirm, setConfirm] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  if (!user) return <main className="screen no-tabs"><TopBar title="Excluir conta" /><p className="hint">Entre na sua conta para continuar.</p></main>
+  const google = user.providerData.some(p => p.providerId === 'google.com')
+  const ok = confirm.trim().toUpperCase() === 'EXCLUIR' && (google || password.length >= 6)
+
+  const run = async () => {
+    setBusy(true); setErr('')
+    try {
+      // 1. Confirma que é você (o Firebase exige login recente para excluir a conta)
+      if (google) await reauthenticateWithPopup(user, new GoogleAuthProvider())
+      else await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password))
+      // 2. Apaga os dados e 3. a conta de login
+      await deleteMyData()
+      await deleteUser(user)
+      setRole(null)
+      nav('/', { replace: true })
+    } catch (e) { setErr(errorText(e)); setBusy(false) }
+  }
+
+  return (
+    <main className="screen no-tabs">
+      <TopBar title="Excluir minha conta" />
+      <div className="card" style={{ display: 'grid', gap: 10, background: 'var(--coral-soft)', boxShadow: 'none' }}>
+        <b>Isso não pode ser desfeito.</b>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15, display: 'grid', gap: 4 }}>
+          <li>Seu perfil, cadastro de prestador e documento são apagados.</li>
+          <li>Pedidos em aberto são cancelados.</li>
+          <li>Seu nome some das conversas. As mensagens já enviadas continuam visíveis para a outra pessoa, sem seus contatos.</li>
+          <li>Planos pagos não são reembolsados de forma proporcional.</li>
+        </ul>
+      </div>
+      <div className="field" style={{ marginTop: 18 }}>
+        <label htmlFor="cf">Para confirmar, digite <b>EXCLUIR</b></label>
+        <input id="cf" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="off" />
+      </div>
+      {!google && (
+        <div className="field">
+          <label htmlFor="pw">Sua senha</label>
+          <input id="pw" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
+        </div>
+      )}
+      {google && <p className="hint" style={{ marginBottom: 16 }}>Vamos pedir para você entrar com o Google mais uma vez, por segurança.</p>}
+      {err && <p className="form-msg err" role="alert">{err}</p>}
+      <button className="btn dark" disabled={!ok || busy} onClick={run}>{busy ? 'Excluindo…' : 'Excluir minha conta para sempre'}</button>
+      <button className="btn soft" style={{ marginTop: 10 }} onClick={() => nav(-1)}>Cancelar</button>
+    </main>
+  )
+}

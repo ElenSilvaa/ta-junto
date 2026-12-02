@@ -31,7 +31,7 @@ service cloud.firestore {
           && request.resource.data.role in ['cliente', 'profissional']
           && request.resource.data.name is string && request.resource.data.name.size() <= 80)
         || isAdmin();
-      allow delete: if isAdmin();
+      allow delete: if isOwner(id) || isAdmin();
     }
 
     // ---------- Cadastro público do prestador ----------
@@ -66,7 +66,7 @@ service cloud.firestore {
         && request.resource.data.services.size() <= 10
         && quotaCounterOk());
 
-      allow delete: if isAdmin();
+      allow delete: if isOwner(id) || isAdmin();
     }
 
     // Documento do prestador (CPF/CNPJ): só o dono e a equipe
@@ -181,6 +181,16 @@ service cloud.firestore {
           && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000;
         allow update, delete: if false;
       }
+    }
+
+    // ---------- Códigos de aviso do celular (push) ----------
+    // id = o próprio código do aparelho; só o dono grava/apaga. Quem envia os avisos é o servidor.
+    match /pushTokens/{token} {
+      allow read, delete: if signedIn() && (resource.data.uid == uid() || isAdmin());
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'updatedAt', 'ua'])
+        && request.resource.data.uid == uid()
+        && (resource == null || resource.data.uid == uid());
     }
 
     // Todo o resto fica fechado

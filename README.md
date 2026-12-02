@@ -37,7 +37,22 @@ Login (e-mail/senha e Google), cadastro de cliente, cadastro de prestador em 5 e
 - **Quem é da equipe**: crie no Firestore a coleção `admins` com um documento cujo ID é o UID da sua conta (veja em *Authentication → Usuários*). O conteúdo pode ser `{ nome: "..." }`. Depois disso, `/admin` abre o backoffice.
 - **Backoffice** (`/admin`): aprovar, pedir ajustes, suspender, dar os selos *Verificado* e *Top Prestador* e ativar o plano depois de confirmar o Pix.
 - **Planos**: preços e regras ficam em `src/config/plans.js`. O pagamento ainda é manual (Pix), ativado pela equipe no backoffice.
-- Pedidos de orçamento e conversas ainda são de demonstração (ficam no aparelho). O próximo passo é levá-los para o Firestore.
+- Pedidos de orçamento, orçamentos e conversas ficam no Firestore (`src/data/live.js`) e se atualizam em tempo real.
+
+## Avisos no celular (push)
+
+Quando chega pedido novo, orçamento, aceite ou mensagem, a outra pessoa recebe um aviso no celular, mesmo com o app fechado (no iPhone, só com o app adicionado à Tela de Início).
+
+Como funciona: o app registra o aparelho em `pushTokens` e, depois de cada ação, chama a função `netlify/functions/notify.mjs`, que confere quem fez a ação e envia o aviso pelo Firebase Cloud Messaging (grátis).
+
+Configuração (uma vez):
+1. Firebase → Configurações do projeto → **Cloud Messaging** → Certificados push da Web → **Gerar par de chaves**. Copie a chave pública para `VAPID_KEY` em `src/push.js`.
+2. Firebase → Configurações do projeto → **Contas de serviço** → **Gerar nova chave privada** (baixa um .json). **Não coloque esse arquivo no projeto.**
+3. Netlify → o projeto → Configuração → **Environment variables** → adicione `FIREBASE_SERVICE_ACCOUNT` com o conteúdo inteiro do .json (marque como segredo).
+
+## Termos e privacidade
+
+Páginas em `/termos` e `/privacidade` (`src/pages/legal.jsx`). Dados da empresa, e-mail de contato e data ficam em `src/config/legal.js`. São modelos em linguagem simples: vale a revisão de um advogado quando o app crescer.
 
 ## Estrutura
 

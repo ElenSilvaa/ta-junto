@@ -7,6 +7,7 @@ import { useMyRequests, useRequest, useQuotes, createRequest, acceptQuote, cance
 import { useStore, proById, money, timeAgo } from '../store'
 import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, useAllPros, featuredFirst } from '../components/ui'
 import { useAuth, errorText } from '../auth'
+import { PushCard } from '../components/PushCard'
 
 const STATUS = {
   aberto: ['Aguardando orçamentos', 'coral'],
@@ -406,6 +407,7 @@ export function RequestDetail() {
           <Check size={22} /><b>Pedido enviado! Os profissionais da categoria já podem ver.</b>
         </div>
       )}
+      {open && <div style={{ marginBottom: 14 }}><PushCard text="Quer saber na hora quando chegar um orçamento ou mensagem? Ative os avisos neste aparelho." /></div>}
       <div className="card" style={{ display: 'grid', gap: 8 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
           <span className="meta"><Icon name={cat?.icon} size={14} /> {cat?.name}</span>

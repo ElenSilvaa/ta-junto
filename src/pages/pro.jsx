@@ -7,6 +7,7 @@ import { useAuth, toCard, errorText } from '../auth'
 import { planById, STATUS_PRO, BADGES } from '../config/plans'
 import { useOpportunities, useMyQuotes, useRequest, sendQuote, sendMessage, convId, quotesUsedThisMonth } from '../data/live'
 import { PayButton } from './account'
+import { PushCard } from '../components/PushCard'
 
 export const quotesUsed = quotesUsedThisMonth
 
@@ -64,6 +65,7 @@ export function ProDashboard() {
       <ProStatus />
 
       {pro?.status === 'aprovado' && <>
+        <div style={{ marginTop: 16 }}><PushCard text="Seja avisado na hora quando chegar um pedido da sua categoria ou uma mensagem de cliente, mesmo com o app fechado." /></div>
         <div className="stats" style={{ marginTop: 16 }}>
           <div><b>{lists.novas.length}</b><small>novos</small></div>
           <div><b>{lists.enviadas.length}</b><small>em negociação</small></div>
