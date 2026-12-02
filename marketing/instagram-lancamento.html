@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tá Junto · Lançamento no Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: animado e direto, como a marca fala com Cajamar; planejamento prático de social media.
+   IDEA: a página é o próprio perfil @tajuntoapp depois de 10 dias, e embaixo o roteiro de cada post.
+   PICTURE: o grid de 12 posts desenhado nas cores da marca, com logo e ícone reais.
+   COLOUR and TYPE: azul #2f2d75 domina, coral #ec6345 de apoio, verde-limão #c8f06a de acento, creme #f5eedc; DM Sans.
+   LAYOUT: perfil + grid no topo, depois posts em cartões, depois prompts de foto com cópia, stories e séries. */
+:root{color-scheme:light dark;--navy:#2f2d75;--coral:#ec6345;--cream:#f5eedc;--lime:#c8f06a;
+--bg:light-dark(#fbf8f0,#15143a);--card:light-dark(#fff,#211f55);--ink:light-dark(#1d1c48,#f5eedc);--mute:light-dark(#5d5b7d,#b9b5d6);--line:light-dark(#e6dfcd,#38357a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin-bottom:10px}
+h3{font-size:20px;font-weight:700}
+p{margin:.4em 0}.mute{color:var(--mute)}
+.hero{background:var(--navy);color:var(--cream)}
+.hero .lead{max-width:62ch;color:#d9d5f0;margin-top:12px}
+.hero h1 b{color:var(--lime)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.nav a{color:var(--cream);border:1px solid #5b58a6;border-radius:99px;padding:10px 16px;text-decoration:none;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--coral);border-color:var(--coral);outline:none}
+.profile{margin-top:clamp(24px,4vw,44px);background:#fff;color:#1d1c48;border-radius:22px;padding:clamp(14px,2.4vw,28px);max-width:760px;box-shadow:0 30px 60px -30px #0008}
+.ph{display:flex;gap:18px;align-items:center}
+.av{width:84px;height:84px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none;outline:3px solid var(--coral);outline-offset:3px}
+.av svg{width:62px}
+.ph strong{font-size:18px}.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#5d5b7d}
+.bio{font-size:14px;margin:12px 0 4px;white-space:pre-line}
+.hl{display:flex;gap:14px;overflow-x:auto;padding:10px 0 14px}
+.hl div{flex:none;text-align:center;font-size:12px;width:68px}
+.hl i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;margin:0 auto 4px;border:2px solid #ddd;font-style:normal;font-weight:800;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.note{font-size:13px;color:#5d5b7d;margin-top:10px}
+/* mini posts */
+.p{position:relative;aspect-ratio:4/5;container-type:inline-size;overflow:hidden;display:flex;flex-direction:column;padding:8%;text-decoration:none;color:inherit}
+.p .h{font-weight:800;font-size:11cqw;line-height:1.02;letter-spacing:-.01em}
+.p .h em{font-style:normal;color:var(--lime)}
+.p .s{font-size:5.5cqw;font-weight:500;margin-top:3cqw;opacity:.85}
+.p .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:4.6cqw}
+.p .ft svg{width:24cqw}
+.p .n{position:absolute;top:3cqw;right:3cqw;background:#0007;color:#fff;font-size:5cqw;font-weight:700;border-radius:99px;padding:.5cqw 2.6cqw}
+.p .tag{display:inline-block;background:var(--lime);color:var(--navy);border-radius:2cqw;padding:.6cqw 2cqw;font-weight:700}
+.p .big{position:absolute;right:-14cqw;bottom:14cqw;width:82cqw}
+.p .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw;margin-top:8cqw}
+.p .tiles span{background:var(--cream);border-radius:3cqw;aspect-ratio:1.3;display:grid;place-items:center;font-size:4.2cqw;font-weight:700;color:var(--navy)}
+.p .dots{position:absolute;bottom:20cqw;left:8cqw;display:flex;gap:2cqw}.p .dots i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:currentColor;opacity:.35}.p .dots i:first-child{opacity:1}
+.p .ph-l{position:absolute;inset:auto 8cqw 22cqw auto;font-size:4.4cqw;background:#fff3;padding:1cqw 2.4cqw;border-radius:99px;color:#fff}
+.navy{background:var(--navy);color:var(--cream)}.coral{background:var(--coral);color:var(--cream)}.cream{background:var(--cream);color:var(--navy)}.white{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px #eee}
+.photo{color:#fff}.photo::before{content:"";position:absolute;inset:0;background:var(--img)}.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#0000 55%,#0008)}
+.photo>*{position:relative;z-index:1}
+.reel::before{background:var(--img)}.reel .play{position:absolute;top:3cqw;left:3cqw;z-index:2;font-size:6cqw}
+/* cards */
+.list{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px);display:grid;grid-template-columns:180px minmax(0,1fr);gap:clamp(16px,3vw,32px);scroll-margin-top:20px}
+.card:target{outline:3px solid var(--coral)}
+.card .p{border-radius:10px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
+.meta span{border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.meta .ph-t{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+.lab{font-size:13px;font-weight:700;color:var(--coral);margin-top:14px}
+.cap{white-space:pre-line;background:light-dark(#faf6ec,#1a1948);border-radius:12px;padding:12px 14px;font-size:15px;position:relative}
+button{font:inherit;cursor:pointer}
+.cp{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--navy);color:var(--cream);font-weight:700;font-size:14px;margin-top:8px}
+:root[data-theme=dark] .cp{background:var(--lime);color:var(--navy)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cp{background:var(--lime);color:var(--navy)}}
+.cp:focus-visible,.tool button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.cream-band{background:light-dark(var(--cream),#1b1a47)}
+.tool{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin:10px 0 18px}
+.tool button{border:0;background:none;color:var(--ink);min-height:40px;padding:0 16px;border-radius:99px;font-weight:700;font-size:14px}
+.tool button[aria-pressed=true]{background:var(--coral);color:#fff}
+.prompts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column}
+.pr .sw{height:70px;border-radius:10px;margin-bottom:14px;background:var(--img)}
+.pr pre{white-space:pre-wrap;font:14px/1.5 "DM Sans",sans-serif;background:light-dark(#f4f1ff,#17163d);border-radius:10px;padding:12px;margin:10px 0 0;flex:1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.box ul{padding-left:1.1em;margin:.6em 0 0}.box li{margin:.35em 0}
+.warn{background:var(--coral);color:#fff;border-radius:18px;padding:22px;margin-top:16px}
+.warn h3{margin-bottom:6px}
+footer{font-size:13px}
+@media(max-width:640px){.card{grid-template-columns:1fr}.card>.p{width:62%;max-width:240px}.av{width:64px;height:64px}.av svg{width:46px}}
+@media(prefers-reduced-motion:no-preference){.grid .p{transition:transform .2s}.grid .p:hover{transform:scale(1.03);z-index:2}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="wm" viewBox="30 380 1020 320">
+  <path fill="var(--box,#ec6345)" d="M331.9,388.41H110.77c-39.31,0-71.19,31.87-71.19,71.19v217.09h292.32c39.31,0,71.18-31.87,71.18-71.19v-145.9C403.08,420.28,371.21,388.41,331.9,388.41Z"/>
+  <g fill="#f5eedc"><path d="M177.59,626.56q-25.99,0-40.29-14.04t-14.31-39.25v-57.49h-24.16v-34.13h1.32q11.02,0,16.93-5.51,5.91-5.520,5.91-16.54v-10.51h39.38v32.56h33.6v34.13h-33.6v54.87q0,7.35,2.62,12.2,2.62,4.86,8.14,7.22,5.51,2.37,13.650,2.36c1.22,0,2.63-.08,4.2-.26q2.36-.26,4.99-.52v33.34q-3.94.52-8.93,1.05Q182.050,626.56,177.59,626.56Z"/><path d="M253.46,628.14q-15.49,0-26.78-4.99t-17.32-14.31-6.04-22.18q0-12.07,5.51-21.4,5.51-9.31,16.93-15.62,11.42-6.3,28.49-8.92l43.84-7.09v28.88l-36.75,6.56q-8.41,1.58-12.87,5.38-4.46,3.81-4.46,10.9,0,6.56,4.99,10.24,4.98,3.68,12.34,3.67,9.71,0,17.06-4.2,7.35-4.2,11.42-11.42,4.07-7.22,4.07-15.88v-37.28q0-8.14-6.43-13.65-6.44-5.52-17.46-5.52-10.5,0-18.51,5.78-8.010,5.78-11.68,15.23l-31.5-14.97q4.19-12.07,13.39-20.74,9.18-8.66,22.05-13.39,12.86-4.72,28.09-4.72,18.11,0,32.03,6.56,13.91,6.57,21.65,18.25,7.75,11.68,7.75,27.17v94.51h-36.75v-23.1l8.92-1.58q-6.3,9.45-13.91,15.62-7.62,6.17-17.07,9.19Q265.01,628.13,253.46,628.14ZM252.67,456.97l15.23-47.25h50.67l-27.31,47.25H252.67Z"/></g>
+  <g fill="currentColor"><path d="M421.91,691.59q-3.94,0-7.75-.39t-6.43-.92v-33.61q4.47.79,8.92.79,11.3,0,16.94-4.72,5.64-4.73,5.64-14.18v-148.59h39.38v148.590q0,16.8-6.69,28.75-6.7,11.94-19.43,18.11Q439.75,691.59,421.91,691.59ZM439.23,477.1v-39.37h39.38v39.37H439.23Z"/><path d="M548.97,636.46q-17.33,0-29.54-7.48t-18.51-20.87-6.3-31.25v-86.89h39.38v83.74q0,8.14,3.28,14.31,3.28,6.17,9.32,9.58,6.04,3.42,13.66,3.42,7.87,0,13.78-3.42,5.91-3.4,9.19-9.58,3.28-6.16,3.28-14.31v-83.74h39.38v143.34h-36.76v-28.35l2.1,6.3q-4.99,12.86-16.14,19.03Q563.93,636.45,548.97,636.46Z"/><path d="M644.79,633.31v-143.34h36.75v28.35l-2.1-6.3q4.99-12.86,16.15-19.03t26.12-6.17q16.27,0,28.48,6.82,12.21,6.83,19.04,19.04,6.82,12.2,6.82,28.48v92.15h-39.38v-83.75q0-8.4-3.28-14.44-3.28-6.03-9.19-9.45-5.9-3.41-13.78-3.41-7.62,0-13.65,3.41-6.04,3.42-9.32,9.45-3.29,6.05-3.28,14.44v83.75H644.79Z"/><path d="M861.11,634.88q-25.99,0-40.3-14.04t-14.3-39.25v-57.49h-24.16v-34.13h1.32q11.02,0,16.93-5.51,5.91-5.52,5.91-16.54v-10.51h39.38v32.56h33.6v34.13h-33.6v54.87q0,7.35,2.62,12.2,2.62,4.86,8.14,7.22,5.51,2.36,13.65,2.36,1.83,0,4.2-.26,2.36-.26,4.99-.52v33.34q-3.94.52-8.93,1.05Q865.57,634.88,861.11,634.88Z"/><path d="M963.76,636.46q-21.27,0-38.73-9.71t-27.82-26.65-10.37-38.46q0-21.790,10.37-38.59,10.37-16.8,27.82-26.52,17.46-9.71,38.73-9.71,21.26,0,38.59,9.71,17.33,9.72,27.7,26.52,10.36,16.8,10.37,38.59,0,21.53-10.37,38.46-10.38,16.93-27.7,26.65Q985.02,636.46,963.76,636.46ZM963.76,601.02q10.76,0,18.77-4.99,8-4.98,12.6-13.91,4.59-8.93,4.59-20.48,0-11.55-4.59-20.35-4.6-8.79-12.6-13.91-8.01-5.12-18.77-5.12-10.77,0-18.9,5.12-8.14,5.12-12.74,13.91-4.59,8.8-4.59,20.35,0,11.55,4.59,20.48,4.59,8.92,12.74,13.91Q952.99,601.02,963.76,601.02Z"/></g>
+ </symbol>
+ <symbol id="ic" viewBox="180 250 680 640">
+  <path fill="var(--hand,#2f2d75)" d="M237.28,371.42h275c20.14,0,36.5,16.36,36.5,36.5v15.5c0,13.25-10.76,24-24,24H224.78c-13.25,0-24-10.75-24-24v-15.5C200.78,387.78,217.13,371.42,237.28,371.42Z" transform="translate(-179.74 384.92) rotate(-45)"/>
+  <path fill="#ec6345" d="M642.42,290.98l190.56,190.57c9.37,9.37,9.37,24.57,0,33.94l-19.8,19.8c-9.37,9.37-24.57,9.37-33.94,0l-131.56-131.56c-17.16-17.16-44.98-17.160-62.14,0l-33.93,33.92c-26.98,26.98-70.72,26.98-97.7,0h0c-2.7-2.7-2.7-7.08,0-9.78l136.89-136.89C605.05,276.73,628.16,276.73,642.42,290.98Z"/>
+  <path fill="var(--hand,#2f2d75)" d="M631.46,420.03l131.52,131.52c9.37,9.38,9.37,24.57,0,33.94l-19.8,19.8c-9.37,9.38-24.57,9.38-33.94,0l-106.78-106.77-10.6,10.61,106.77,106.77c9.37,9.37,9.37,24.57,0,33.94l-19.8,19.8c-9.37,9.37-24.57,9.37-33.94,0l-106.77-106.77-10.61,10.6,106.77,106.78c9.38,9.37,9.38,24.57,0,33.94l-19.79,19.8c-9.38,9.37-24.57,9.37-33.95,0l-106.77-106.78-10.61,10.61,106.78,106.77c9.37,9.38,9.37,24.57,0,33.94l-19.8,19.8c-9.37,9.38-24.57,9.38-33.94,0l-190.57-190.56c-14.25-14.26-14.25-37.37,0-51.62l91.97-91.97c8.08-8.08,20.67-9.16,30.2-2.88,37.25,24.57,87.97,20.47,120.72-12.28l29-28.99C606.89,410.66,622.08,410.66,631.46,420.03Z"/>
+ </symbol>
+</svg>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>Lançamento do Tá Junto no Instagram: <b>12 posts em 17 dias</b></h1>
+  <p class="lead">Do teaser ao pós-lançamento: o que vai em cada arte, a legenda pronta, a foto de cada post e os prompts para gerar fotos originais. O perfil abaixo mostra como o @tajuntoapp fica no dia 10, com o post mais novo em cima.</p>
+  <nav class="nav" aria-label="Seções"><a href="#posts">Posts</a><a href="#fotos">Prompts de foto</a><a href="#stories">Stories e reels</a><a href="#depois">Depois do lançamento</a></nav>
+  <div class="profile">
+   <div class="ph"><div class="av"><svg style="--hand:#f5eedc"><use href="#ic"/></svg></div>
+    <div><strong>tajuntoapp</strong><div class="stats"><span><b>12</b> posts</span><span>Cajamar · SP</span></div></div></div>
+   <p class="bio"><b>Tá Junto</b>
+Precisou? Tá junto.
+Profissionais de Cajamar a um toque.
+Prestador? Cadastre seu trabalho ↓
+Baixe o app</p>
+   <div class="hl" aria-label="Destaques"></div>
+   <div class="grid" id="grid"></div>
+   <p class="note">Sugestão de bio e de destaques. Os números nos posts seguem a ordem de publicação.</p>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="posts"><div class="wrap">
+ <h2>Post a post</h2>
+ <p class="mute" style="max-width:70ch">Dia 0 é o dia em que o app fica disponível. Os posts 4, 6 e 8 são os que você já fez no Figma. Os carrosséis e o reels têm o roteiro de cada tela no campo “Na arte”.</p>
+ <div class="list" id="list" style="margin-top:22px"></div>
+</div></section>
+
+<section class="band cream-band" id="fotos"><div class="wrap">
+ <h2>Prompts para gerar fotos originais</h2>
+ <p style="max-width:72ch">Escritos em inglês, que dá resultado melhor nos geradores. Cada um já sai com o estilo da marca: luz natural, cenário de bairro brasileiro, toques de azul e coral e espaço livre em cima para o texto. Escolha a ferramenta e copie.</p>
+ <div class="tool" role="group" aria-label="Ferramenta"><button data-t="mj" aria-pressed="true">Midjourney</button><button data-t="gpt" aria-pressed="false">ChatGPT / Gemini</button></div>
+ <div class="prompts" id="prompts"></div>
+ <div class="warn">
+  <h3>Antes de postar uma foto gerada</h3>
+  <p>Use foto gerada para posts de conceito (o perrengue, o aperto de mão, a rua do bairro). Nunca apresente uma pessoa gerada como prestador cadastrado ou como cliente dando depoimento: aí tem que ser gente real, com autorização por escrito. Confira mãos, dedos, ferramentas e textos soltos no fundo, que os geradores costumam errar, e varie idade, gênero e tom de pele entre as fotos.</p>
+ </div>
+</div></section>
+
+<section class="band" id="stories"><div class="wrap">
+ <h2>Stories e reels da semana do lançamento</h2>
+ <div class="cols" style="margin-top:18px">
+  <div class="box"><h3>Antes (dias −6 a −1)</h3><ul>
+   <li>Figurinha de contagem regressiva “Tá Junto chega em…”, repostada todo dia.</li>
+   <li>Enquete: “Já ficou sem achar profissional?” Sim, toda vez / Às vezes.</li>
+   <li>Caixinha: “Qual serviço é mais difícil de achar em Cajamar?” As respostas viram o post 12.</li>
+   <li>Bastidores: tela do Figma, o logo nascendo, o celular com o app em teste.</li>
+  </ul></div>
+  <div class="box"><h3>Dia 0</h3><ul>
+   <li>Sequência de 5 stories: “Chegou!” → gravação de tela baixando o app → buscando um serviço → chamando um profissional → link.</li>
+   <li>Peça a amigos e aos primeiros prestadores para repostar; reposte todos.</li>
+   <li>Fixe os destaques: Como usar, Prestadores, Bairros, Dúvidas.</li>
+  </ul></div>
+  <div class="box"><h3>Reels que valem gravar com o celular</h3><ul>
+   <li>“POV: você pediu indicação no grupo do bairro” (roteiro no post 9).</li>
+   <li>“Um dia com…”: acompanhe um prestador real por 30 segundos de trabalho.</li>
+   <li>“Cadastro em 1 minuto”: gravação de tela acelerada do lado do prestador.</li>
+   <li>“Quanto custa…?” respondido por um profissional real, com faixa de preço dele.</li>
+  </ul></div>
+ </div>
+</div></section>
+
+<section class="band cream-band" id="depois"><div class="wrap">
+ <h2>Depois do lançamento: séries fixas</h2>
+ <p class="mute" style="max-width:70ch">Séries com cara fixa deixam o feed reconhecível e você não precisa inventar do zero toda semana.</p>
+ <div class="cols" style="margin-top:18px">
+  <div class="box"><h3>Conheça quem faz</h3><p>Toda semana um prestador cadastrado: foto real dele trabalhando, nome, bairro, serviço e uma frase dele. Fundo azul com a foto recortada. O prompt “Retrato no fundo azul” serve só para montar o modelo no Figma.</p></div>
+  <div class="box"><h3>Dica da casa</h3><p>Carrossel educativo no formato do post 10: “quando trocar o filtro”, “o que fazer antes de chamar o encanador”, “como medir a parede pra pintura”. Gera salvamento e compartilhamento.</p></div>
+  <div class="box"><h3>Antes e depois</h3><p>Fotos de serviços reais enviadas pelos prestadores, com autorização do cliente. Arraste para o lado para ver o depois.</p></div>
+  <div class="box"><h3>Pergunta da semana</h3><p>Story de caixinha toda segunda; as melhores respostas viram post de texto no fundo verde-limão.</p></div>
+  <div class="box"><h3>Bairro da vez</h3><p>Jordanésia, Polvilho, Centro: quantos profissionais o app tem em cada bairro e quais serviços mais procuram lá, com foto real da rua.</p></div>
+  <div class="box"><h3>Depoimentos</h3><p>Só quando chegarem de verdade, pelo app ou pelo direct, com print ou autorização. Modelo: aspas grandes no fundo creme, nome e bairro embaixo.</p></div>
+ </div>
+</div></section>
+</main>
+<footer class="band mute"><div class="wrap">Plano de conteúdo de exemplo para o lançamento do Tá Junto. Ajuste as datas ao dia real em que o app entra nas lojas.</div></footer>
+
+<script>
+{
+const IMG={
+ chuveiro:"radial-gradient(circle at 60% 30%,#fff6d8 0 8%,#c9b48a 22%,#5d5a55 60%,#2a2826)",
+ eletricista:"linear-gradient(160deg,#d9c3a0,#8a6a4c 45%,#2f2d75)",
+ porta:"linear-gradient(170deg,#f2c79a,#b46b45 50%,#3b2a2a)",
+ rua:"linear-gradient(180deg,#a9c8e8 0 38%,#e0a77d 38% 62%,#7b5b4a)",
+ celular:"linear-gradient(150deg,#e9dccb,#9a8576 60%,#3a3140)",
+ flat:"#ec6345",
+ retrato:"radial-gradient(circle at 50% 40%,#b07a5b 0 18%,#2f2d75 19%)",
+ diarista:"linear-gradient(160deg,#fbeee0,#ec9d85 50%,#6b4a5a)",
+ pedreiro:"linear-gradient(170deg,#f6c27a,#b07b4f 50%,#4a3a33)",
+ manicure:"linear-gradient(160deg,#f7dfe0,#d58c8c 50%,#55354a)"
+};
+const WM=(box,ink)=>`<svg style="--box:${box};color:${ink}"><use href="#wm"/></svg>`;
+const P=[
+ {n:1,d:"Dia −6",f:"Teaser",fmt:"Post único",bg:"navy",h:"Cajamar, a gente precisa <em>conversar.</em>",s:"Em breve.",
+  arte:"Fundo azul, texto grande em creme com “conversar.” em verde-limão. Sem foto, sem ícone: o mistério é o ponto. Logo e @ no rodapé.",
+  leg:"Tem coisa nova chegando pra quem mora em Cajamar.\nE pra quem trabalha aqui também.\n\nAtiva as notificações que a gente conta tudo nos próximos dias.\n\n#Cajamar #CajamarSP #Jordanésia #Polvilho"},
+ {n:2,d:"Dia −4",f:"Teaser",fmt:"Post com foto",bg:"photo",img:"chuveiro",ph:"P1",h:"Chuveiro queimou às 22h. Você liga pra quem?",
+  arte:"Foto P1 (chuveiro de noite) ocupando tudo, texto em branco no topo. Rodapé com o logo pequeno.",
+  leg:"Grupo do bairro, indicação da tia, aquele número anotado na geladeira que ninguém lembra de quem é…\n\nTá chegando um jeito mais fácil.\n\nConta aqui: qual foi o último perrengue que te fez sair caçando um profissional?\n\n#Cajamar #CajamarSP"},
+ {n:3,d:"Dia −2",f:"Teaser",fmt:"Post único",bg:"coral",icon:1,h:"Falta pouco.",s:"Dois lados. Um aperto de mão.",
+  arte:"Fundo coral, ícone do aperto de mão enorme e cortado na borda direita, com a mão em azul. Texto curto em creme.",
+  leg:"De um lado, quem precisa.\nDo outro, quem sabe fazer.\nNo meio, um aperto de mão.\n\nDepois de amanhã. Fica de olho.\n\n#Cajamar #TáJunto"},
+ {n:4,d:"Dia 0",f:"Lançamento",fmt:"Post único (já feito)",bg:"navy",icon:1,h:"<em>Precisou?</em><br>Tá junto.",
+  arte:"O seu post 1 do Figma: “Precisou?” em verde-limão, “Tá junto.” em creme, ícone grande saindo pela direita.",
+  leg:"Chegou o Tá Junto!\n\nO app que conecta você aos profissionais de Cajamar: eletricista, encanador, diarista, pedreiro, manicure, frete e muito mais. Tudo a um toque, perto de você.\n\nBaixe agora pelo link da bio.\n\n#Cajamar #CajamarSP #TáJunto"},
+ {n:5,d:"Dia 0",f:"Lançamento",fmt:"Carrossel 5 telas",bg:"cream",dots:1,h:"Como funciona o Tá Junto",s:"Arrasta pro lado →",
+  arte:"1. Capa: “Como funciona o Tá Junto”.\n2. “Escolhe o serviço que você precisa” + print da tela de categorias num celular.\n3. “Vê os profissionais perto de você” + print da lista de prestadores.\n4. “Chama e combina direto com quem faz” + print do perfil do prestador.\n5. “Pronto. Tá junto.” + selo “baixe agora” em verde-limão.\nPara os celulares, use a foto P7 com a tela trocada pelo print.",
+  leg:"Três passos e pronto:\n1. Escolhe o serviço\n2. Vê quem atende perto de você\n3. Chama e combina\n\nSalva esse post pra mostrar pra quem ainda não conhece.\n\n#Cajamar #TáJunto"},
+ {n:6,d:"Dia 1",f:"Prestadores",fmt:"Post único (já feito)",bg:"coral",h:"Quem precisa encontra. Quem faz acontece.",dark:1,
+  arte:"O seu post 2 do Figma: fundo coral, texto creme, logo com a caixa azul.",
+  leg:"O Tá Junto é dos dois lados.\n\nPra quem precisa: achar gente boa, perto de casa, sem depender de indicação.\nPra quem faz: ser encontrado por quem está procurando o seu serviço agora.\n\nVocê é prestador em Cajamar? O cadastro está aberto no app.\n\n#Cajamar #Autônomo #Prestador"},
+ {n:7,d:"Dia 2",f:"Prestadores",fmt:"Post com foto",bg:"photo",img:"eletricista",ph:"P2",h:"Seu trabalho merece ser encontrado.",
+  arte:"Foto P2 (eletricista trabalhando). Título no topo, embaixo um selo verde-limão “Cadastre-se no app”.",
+  leg:"Você faz um serviço bem feito, mas depende do boca a boca?\n\nNo Tá Junto, quem precisa do seu serviço em Cajamar te encontra pelo app, vê seu perfil e já chama.\n\nCadastre seu trabalho: link na bio.\n\n#Cajamar #Eletricista #Encanador #Diarista #Autônomo"},
+ {n:8,d:"Dia 3",f:"Serviços",fmt:"Post único (já feito)",bg:"white",tiles:["Elétrica","Hidráulica","Limpeza","Obra","Beleza","Frete"],h:"Profissionais de Cajamar a um toque.",
+  arte:"O seu post 3 do Figma. Preencha os seis quadros creme com o nome do serviço e um ícone simples em azul. Se quiser foto, recorte objetos da foto P5 (ferramentas no fundo coral), um por quadro.",
+  leg:"Elétrica, hidráulica, limpeza, obra, beleza, frete… e a lista só cresce.\n\nQual serviço você quer ver no app primeiro? Comenta aqui.\n\n#Cajamar #CajamarSP #TáJunto"},
+ {n:9,d:"Dia 4",f:"Humor",fmt:"Reels 15–20 s",bg:"photo reel",img:"celular",ph:"P7",h:"POV: você pediu indicação no grupo do bairro",
+  arte:"Roteiro:\n0–3 s: texto na tela “POV: você pediu indicação de eletricista no grupo”. Celular vibrando sem parar.\n3–8 s: prints falsos de mensagens: “chama o primo do Zé”, “o meu sumiu”, “alguém tem o número daquele moço?”.\n8–12 s: pessoa encara a câmera, cansada.\n12–18 s: corta para o app aberto, toca em Elétrica, aparecem os profissionais.\n18–20 s: logo + “Precisou? Tá junto.” Use um áudio em alta.",
+  leg:"O grupo do bairro tentou. A gente resolveu.\n\nMarca aquele amigo que sempre pede indicação no grupo.\n\n#Cajamar #TáJunto"},
+ {n:10,d:"Dia 6",f:"Utilidade",fmt:"Carrossel 7 telas",bg:"cream",dots:1,h:"5 sinais de que é hora de chamar um eletricista",
+  arte:"1. Capa.\n2. Disjuntor desarmando toda hora.\n3. Tomada ou interruptor esquentando.\n4. Cheiro de queimado perto de fio ou tomada.\n5. Lâmpada piscando sem motivo.\n6. Pequeno choque ao encostar em aparelho ou torneira.\n7. “Não arrisca. Chama quem sabe.” + logo e “baixe agora”.\nUm ícone grande em coral por tela, fundo creme.",
+  leg:"Eletricidade não é lugar pra improviso.\n\nSe você reconheceu algum desses sinais, chama um profissional pelo Tá Junto.\n\nSalva pra lembrar e manda pra quem mora com você.\n\n#Cajamar #Eletricista #DicaDeCasa"},
+ {n:11,d:"Dia 8",f:"Orgulho local",fmt:"Post com foto",bg:"photo",img:"rua",ph:"P6",h:"Feito em Cajamar. Pra Cajamar.",
+  arte:"Foto P6 (rua de bairro) ou, melhor ainda, uma foto real que você tire em Cajamar no fim da tarde. Texto no céu da foto.",
+  leg:"Do Centro ao Jordanésia, do Polvilho ao seu bairro: o Tá Junto nasceu aqui, pra fazer o trabalho de quem é daqui girar aqui.\n\nComenta seu bairro que a gente quer saber onde você está.\n\n#Cajamar #Jordanésia #Polvilho #CajamarSP"},
+ {n:12,d:"Dia 10",f:"Conversa",fmt:"Post único",bg:"navy",h:"Qual profissional você mais procura e <em>nunca acha?</em>",s:"Responde nos comentários.",
+  arte:"Fundo azul, pergunta grande, “nunca acha?” em verde-limão. Pode trazer 2 ou 3 respostas reais da caixinha dos stories em balõezinhos creme.",
+  leg:"A gente quer saber de verdade.\n\nComenta aqui qual serviço você mais sofre pra achar em Cajamar. Vamos atrás desses profissionais pra trazer pro app.\n\n#Cajamar #TáJunto"}
+];
+const mini=p=>{
+ const ink=p.bg==="cream"||p.bg==="white"?"#2f2d75":"#f5eedc";
+ const box=p.bg==="coral"?"#2f2d75":"#ec6345";
+ const img=p.img?` style="--img:${IMG[p.img]}"`:"";
+ return `<a class="p ${p.bg}" href="#post-${p.n}"${img} aria-label="Post ${p.n}">
+ ${p.bg.includes("reel")?'<span class="play">▶</span>':""}<span class="n">${p.n}</span>
+ <div class="h">${p.h}</div>${p.s?`<div class="s">${p.s}</div>`:""}
+ ${p.tiles?`<div class="tiles">${p.tiles.map(t=>`<span>${t}</span>`).join("")}</div>`:""}
+ ${p.icon?`<svg class="big" style="--hand:${p.bg==="coral"?"#2f2d75":"#f5eedc"}"><use href="#ic"/></svg>`:""}
+ ${p.dots?'<div class="dots"><i></i><i></i><i></i><i></i><i></i></div>':""}
+ ${p.ph?`<span class="ph-l">foto ${p.ph}</span>`:""}
+ <div class="ft">${WM(box,ink)}<span>${p.n===8?'<span class="tag">baixe agora</span>':"@tajuntoapp"}</span></div></a>`};
+document.getElementById("grid").innerHTML=[...P].reverse().map(mini).join("");
+document.querySelector(".hl").innerHTML=[["Como usar","#2f2d75","#f5eedc"],["Prestadores","#ec6345","#f5eedc"],["Bairros","#c8f06a","#2f2d75"],["Dúvidas","#f5eedc","#2f2d75"]].map(([t,b,c])=>`<div><i style="background:${b};color:${c}">${t[0]}</i>${t}</div>`).join("");
+document.getElementById("list").innerHTML=P.map(p=>`<article class="card" id="post-${p.n}">${mini(p)}
+ <div><div class="meta"><span class="ph-t">Post ${p.n} · ${p.d}</span><span>${p.f}</span><span>${p.fmt}</span>${p.ph?`<span>Foto ${p.ph}</span>`:""}</div>
+ <h3>${p.h.replace(/<[^>]+>/g,"")}</h3>
+ <div class="lab">Na arte</div><p style="white-space:pre-line">${p.arte}</p>
+ <div class="lab">Legenda</div><div class="cap" id="cap-${p.n}">${p.leg}</div>
+ <button class="cp" data-copy="cap-${p.n}">Copiar legenda</button></div></article>`).join("");
+
+const STYLE="candid documentary photo, natural warm light, shot on 35mm film, realistic skin texture, everyday working-class Brazilian neighborhood in São Paulo state, subtle touches of deep navy blue (#2f2d75) and coral orange (#ec6345) in clothes and objects, clean empty space in the upper third for text, no text, no logos, no watermark";
+const PR=[
+ ["P1","Chuveiro de noite","Post 2. O perrengue que todo mundo já viveu.","chuveiro","Close-up of a Brazilian electric shower head mounted on a white tiled bathroom wall at night, lit by a single warm bulb, a hand holding a smartphone with the flashlight pointed at it, slightly frustrated but funny mood"],
+ ["P2","Eletricista trabalhando","Post 7 e chamadas para prestadores.","eletricista","Brazilian electrician in his 40s wearing a navy blue work polo shirt, fixing a wall outlet in a modest home kitchen, tool belt, focused with a slight smile, afternoon window light"],
+ ["P3","Profissional de limpeza","Posts de serviço e “Conheça quem faz” (modelo).","diarista","Brazilian cleaning professional in her 30s wearing a coral orange t-shirt, organizing a bright simple living room, confident and relaxed, looking at the camera, cleaning supplies on a small table"],
+ ["P4","Aperto de mão na porta","Teaser, lançamento, post institucional. Conversa com o ícone.","porta","At the front gate of a small Brazilian house with a painted metal gate, a homeowner shaking hands with a tradesperson holding a toolbox, seen slightly from behind the homeowner, warm late afternoon light, close on the handshake"],
+ ["P5","Ferramentas no fundo coral","Post 8 e capas de carrossel. Dá para recortar cada objeto.","flat","Top-down flat lay of work tools neatly arranged on a solid coral orange #ec6345 background: screwdriver, tape measure, pliers, paint roller, adjustable wrench, nail polish bottle, scissors, soft studio shadows, minimal, lots of negative space"],
+ ["P6","Rua de bairro","Post 11 e “Bairro da vez”.","rua","Wide shot of a hilly street in a small town in São Paulo state, Brazil, modest two-story houses, some with exposed brick and colorful walls, a parked motorcycle, a tradesperson walking with a toolbox, early evening golden light, large sky area for text"],
+ ["P7","Celular na mão","Carrossel 5 e reels 9. A tela vem lisa para você colar o print do app.","celular","Over-the-shoulder shot of a young Brazilian woman sitting on a sofa holding a smartphone with a plain blank white screen, relieved expression, cozy simple living room, shallow depth of field"],
+ ["P8","Pedreiro na obra","Posts de serviço (Obra) e dicas de reforma.","pedreiro","Brazilian bricklayer laying concrete blocks on a home extension, cement mixer nearby, late afternoon golden light, dust in the air, strong hands, wearing a coral t-shirt and a navy cap"],
+ ["P9","Manicure em casa","Posts de serviço (Beleza).","manicure","Brazilian manicurist doing a home service at a kitchen table, client’s hand resting on a small towel, nail polish bottles, natural light from a window, warm and friendly atmosphere"],
+ ["P10","Retrato no fundo azul","Só para montar o modelo da série “Conheça quem faz”. Depois troque pela foto do prestador real.","retrato","Portrait of a Brazilian plumber in his 50s, arms crossed, proud smile, wearing work clothes, against a solid deep navy blue #2f2d75 studio background, soft key light, waist up"]
+];
+let tool="mj";
+const full=t=>tool==="mj"?`${t}, ${STYLE} --ar 4:5 --style raw`:`Generate a photorealistic image, vertical 4:5 format: ${t}, ${STYLE}.`;
+const renderPR=()=>{document.getElementById("prompts").innerHTML=PR.map(([id,t,u,img,txt])=>`<div class="pr"><div class="sw" style="--img:${IMG[img]}"></div>
+ <h3>${id} · ${t}</h3><p class="mute" style="font-size:15px">${u}</p><pre id="pr-${id}">${full(txt)}</pre>
+ <button class="cp" data-copy="pr-${id}">Copiar prompt</button></div>`).join("")};
+renderPR();
+document.querySelectorAll(".tool button").forEach(b=>b.addEventListener("click",()=>{tool=b.dataset.t;document.querySelectorAll(".tool button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPR()}));
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;
+ const txt=document.getElementById(b.dataset.copy).textContent;const old=b.textContent;
+ try{await navigator.clipboard.writeText(txt);b.textContent="Copiado"}catch(_){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selecionado: Ctrl+C"}
+ setTimeout(()=>b.textContent=old,1600)});
+}
+</script>
+</body>
+</html>

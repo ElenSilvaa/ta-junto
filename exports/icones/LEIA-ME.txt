@@ -1,9 +1,0 @@
-Ícones das categorias da TÁ JUNTO
-
-marca/   traço índigo (#302B78) com o ponto coral (#FF633F). Fundo transparente.
-branco/  traço branco com ponto coral, para usar sobre índigo, coral ou fotos.
-selo/    ícone dentro de um quadrado creme (#F7EBD8) com cantos arredondados.
-
-São vetores: aumentam sem perder qualidade. Abrem no Figma, Illustrator, Canva (Uploads) e no navegador.
-
-Desenhos base: Lucide Icons (licença ISC, uso livre inclusive comercial) - https://lucide.dev

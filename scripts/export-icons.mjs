@@ -1,6 +1,7 @@
-// Exporta os ícones das categorias em SVG (para posts, apresentações etc.)
+// Exporta os ícones das categorias em SVG para o marketing (posts, apresentações etc.)
 // Rode com:  node scripts/export-icons.mjs
-// Saída em exports/icones/: três versões de cada ícone.
+// Saída em marketing/icones/com-ponto/ e marketing/icones/selo/ (as pastas azul, coral e creme
+// já existentes em marketing/icones não são tocadas).
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -22,27 +23,16 @@ ${bg ? `<rect width="48" height="48" rx="14" fill="${bg}"/>\n<g transform="trans
 </svg>
 `
 
-const out = 'exports/icones'
+const out = 'marketing/icones'
 const variants = {
-  'marca': { stroke: C.indigo, dot: C.coral },              // traço índigo + ponto coral (fundo transparente)
-  'branco': { stroke: C.branco, dot: C.coral },             // para fundos escuros/coloridos
+  'com-ponto': { stroke: C.indigo, dot: C.coral },          // traço índigo + ponto coral (o estilo usado no app)
   'selo': { stroke: C.indigo, dot: C.coral, bg: C.creme }   // ícone pronto dentro de um quadrado creme
 }
-for (const v of Object.keys(variants)) mkdirSync(`${out}/${v}`, { recursive: true })
+for (const v of Object.keys(variants)) mkdirSync(`${out}/${v}/categorias`, { recursive: true })
 
 for (const c of CATEGORIES) {
   const body = inner(c.icon).replace(/stroke="currentColor"/g, '')
-  for (const [v, opt] of Object.entries(variants)) writeFileSync(`${out}/${v}/${slug(c.name)}.svg`, svg(body, opt))
+  for (const [v, opt] of Object.entries(variants)) writeFileSync(`${out}/${v}/categorias/${slug(c.name)}.svg`, svg(body, opt))
 }
 
-writeFileSync(`${out}/LEIA-ME.txt`, `Ícones das categorias da TÁ JUNTO
-
-marca/   traço índigo (#302B78) com o ponto coral (#FF633F). Fundo transparente.
-branco/  traço branco com ponto coral, para usar sobre índigo, coral ou fotos.
-selo/    ícone dentro de um quadrado creme (#F7EBD8) com cantos arredondados.
-
-São vetores: aumentam sem perder qualidade. Abrem no Figma, Illustrator, Canva (Uploads) e no navegador.
-
-Desenhos base: Lucide Icons (licença ISC, uso livre inclusive comercial) - https://lucide.dev
-`)
 console.log(`${CATEGORIES.length} ícones × ${Object.keys(variants).length} versões em ${out}/`)
