@@ -318,3 +318,6 @@ button.admin-row:hover, .admin-row.on { background: var(--indigo-soft); }
   .admin-grid.has-detail .admin-list { display: none; }
   .admin-detail { position: static; max-height: none; }
 }
+
+.group-title { font-size: 14px; font-weight: 700; color: var(--muted); margin: 4px 0 8px; font-family: var(--font-text); letter-spacing: 0; }
+.cats.list .cat { font-size: 14px; }

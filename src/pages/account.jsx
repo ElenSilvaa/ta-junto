@@ -6,6 +6,7 @@ import { db } from '../firebase'
 import { useAuth, errorText } from '../auth'
 import { useStore } from '../store'
 import { CATEGORIES } from '../data/mock'
+import { byGroup } from '../config/categories'
 import { PLANS, planById, priceLabel } from '../config/plans'
 import { Logo, Icon, TopBar } from '../components/ui'
 
@@ -257,14 +258,20 @@ function ProOnboarding() {
 
       {step === 1 && <>
         <div className="field"><label>Categorias <span className="hint">(até 3)</span></label>
-          <div className="cats list">
-            {CATEGORIES.map(c => (
-              <button type="button" key={c.id} className="cat" aria-pressed={f.categoryIds.includes(c.id)} onClick={() => toggleCat(c.id)}
-                style={f.categoryIds.includes(c.id) ? { boxShadow: 'inset 0 0 0 2px var(--indigo)' } : undefined}>
-                <span className="ico"><Icon name={c.icon} /></span>{c.name}
-              </button>
-            ))}
-          </div>
+          {f.categoryIds.length > 0 && <p className="hint" style={{ marginBottom: 8 }}>Escolhidas: {f.categoryIds.map(id => CATEGORIES.find(c => c.id === id)?.name).join(', ')}</p>}
+          {byGroup(CATEGORIES).map(g => (
+            <div key={g.id} style={{ marginBottom: 14 }}>
+              <h3 className="group-title">{g.name}</h3>
+              <div className="cats list">
+                {g.items.map(c => (
+                  <button type="button" key={c.id} className="cat" aria-pressed={f.categoryIds.includes(c.id)} onClick={() => toggleCat(c.id)}
+                    style={f.categoryIds.includes(c.id) ? { boxShadow: 'inset 0 0 0 2px var(--indigo)' } : undefined}>
+                    <span className="ico"><Icon name={c.icon} /></span>{c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
         <div className="field"><label htmlFor="ph">Título do seu perfil</label><input id="ph" maxLength={60} value={f.headline} onChange={e => set('headline', e.target.value)} placeholder="Ex.: Eletricista residencial e predial" /></div>
         <div className="field"><label htmlFor="pbio">Conte sobre você <span className="hint">(opcional)</span></label><textarea id="pbio" maxLength={500} value={f.bio} onChange={e => set('bio', e.target.value)} placeholder="Experiência, o que você faz melhor, se dá garantia…" /></div>

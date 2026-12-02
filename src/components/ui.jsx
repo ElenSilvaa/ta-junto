@@ -1,8 +1,12 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
-  Zap, Droplet, Sparkles, Scissors, BookOpen, Leaf, Camera, PenTool, Wrench, Calculator, LayoutGrid,
-  PartyPopper, ChevronRight, SearchX, Hourglass, Inbox, Radar, CheckCircle2, Circle, Hand, Check
+  Zap, Droplet, HardHat, Paintbrush, Hammer, Sofa, KeyRound, Frame, Fence, AirVent, WashingMachine,
+  Bug, Truck, Sparkles, Leaf, Waves, Baby, HeartHandshake, Stethoscope, Activity, Hand, Dumbbell,
+  Apple, Brain, PawPrint, Dog, Bath, Bone, Gem, Scissors, Armchair, Brush, BookOpen, GraduationCap,
+  Languages, Music, Camera, CakeSlice, PartyPopper, Speaker, UtensilsCrossed, Car, Wrench, Laptop,
+  Smartphone, PenTool, Megaphone, Calculator, Scale, Shirt, LayoutGrid, ChevronRight, SearchX,
+  Hourglass, Inbox, Radar, CheckCircle2, Circle, Check
 } from 'lucide-react'
 import { ChevronLeft, Star, MapPin, BadgeCheck, Award, Home, Search, ClipboardList, MessageCircle, User, LayoutDashboard, Briefcase } from 'lucide-react'
 import { CATEGORIES, PROS } from '../data/mock'
@@ -21,8 +25,7 @@ export function Logo({ size = 22, light = false }) {
 
 // Só os ícones usados pelo app (importar a biblioteca inteira deixaria o app pesado)
 const ICONS = {
-  Zap, Droplet, Sparkles, Scissors, BookOpen, Leaf, Camera, PenTool, Wrench, Calculator, Briefcase, LayoutGrid,
-  PartyPopper, ChevronRight, SearchX, ClipboardList, Hourglass, Inbox, Radar, CheckCircle2, Circle, MessageCircle, Hand, Check
+  Zap, Droplet, HardHat, Paintbrush, Hammer, Sofa, KeyRound, Frame, Fence, AirVent, WashingMachine, Bug, Truck, Sparkles, Leaf, Waves, Baby, HeartHandshake, Stethoscope, Activity, Hand, Dumbbell, Apple, Brain, PawPrint, Dog, Bath, Bone, Gem, Scissors, Armchair, Brush, BookOpen, GraduationCap, Languages, Music, Camera, CakeSlice, PartyPopper, Speaker, UtensilsCrossed, Car, Wrench, Laptop, Smartphone, PenTool, Megaphone, Calculator, Scale, Shirt, LayoutGrid, ChevronRight, SearchX, Hourglass, Inbox, Radar, CheckCircle2, Circle, Check, Briefcase, ClipboardList, MessageCircle
 }
 
 export function Icon({ name, size = 20, ...rest }) {

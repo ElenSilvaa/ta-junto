@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Bell, Search as SearchIcon, Heart, MessageCircle, Clock, MapPin, ShieldCheck, Check, X } from 'lucide-react'
 import { CATEGORIES } from '../data/mock'
+import { POPULAR, byGroup } from '../config/categories'
 import { useMyRequests, useRequest, useQuotes, createRequest, acceptQuote, cancelRequest, sendMessage, convId } from '../data/live'
 import { useStore, proById, money, timeAgo } from '../store'
 import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, useAllPros, featuredFirst } from '../components/ui'
@@ -52,7 +53,7 @@ export function ClientHome() {
       <section className="section">
         <div className="section-head"><h2>Categorias</h2><Link to="/buscar">Ver todas</Link></div>
         <div className="cats">
-          {CATEGORIES.slice(0, 8).map(c => (
+          {POPULAR.map(catById).map(c => (
             <button key={c.id} className="cat" onClick={() => nav(`/categoria/${c.id}`)}>
               <span className="ico"><Icon name={c.icon} /></span>{c.name}
             </button>
@@ -112,14 +113,19 @@ export function ClientSearch() {
 
       {cats.length > 0 && (
         <section className="section">
-          <div className="section-head"><h2>{q.trim() ? 'Categorias' : 'Todas as categorias'}</h2></div>
-          <div className="cats list">
-            {cats.map(c => (
-              <button key={c.id} className="cat" onClick={() => nav(`/categoria/${c.id}`)}>
-                <span className="ico"><Icon name={c.icon} /></span>{c.name}
-              </button>
-            ))}
-          </div>
+          <div className="section-head"><h2>{q.trim() ? 'Categorias' : `Todas as categorias (${CATEGORIES.length})`}</h2></div>
+          {byGroup(cats).map(g => (
+            <div key={g.id} style={{ marginBottom: 18 }}>
+              {!q.trim() && <h3 className="group-title">{g.name}</h3>}
+              <div className="cats list">
+                {g.items.map(c => (
+                  <button key={c.id} className="cat" onClick={() => nav(`/categoria/${c.id}`)}>
+                    <span className="ico"><Icon name={c.icon} /></span>{c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
       )}
     </main>
@@ -288,7 +294,9 @@ export function QuoteRequest() {
           <label htmlFor="cat">Categoria</label>
           <select id="cat" value={form.categoryId} onChange={set('categoryId')} required>
             <option value="" disabled>Escolha uma categoria</option>
-            {(pro ? CATEGORIES.filter(c => pro.categoryIds.includes(c.id)) : CATEGORIES).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {byGroup(pro ? CATEGORIES.filter(c => pro.categoryIds.includes(c.id)) : CATEGORIES).map(g => (
+              <optgroup key={g.id} label={g.name}>{g.items.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>
+            ))}
           </select>
         </div>
         <div className="field">

@@ -14,9 +14,11 @@ Todos em SVG: aumentam sem perder qualidade e abrem no Figma, Illustrator, Canva
 | `com-ponto/` | traço índigo + ponto coral | o mesmo estilo dos ícones dentro do app |
 | `selo/` | ícone num quadrado creme arredondado | pronto para colar no post |
 
-- `categorias/` tem os 12 serviços do app; `interface/` tem ícones de tela (busca, sino, mensagem…).
-- `folha-*.svg` mostra todos os ícones de uma cor juntos, para conferir rápido.
-- Para gerar de novo `com-ponto/` e `selo/` (por exemplo, depois de criar uma categoria nova): `node scripts/export-icons.mjs`.
+- `categorias/` tem todas as categorias do app (52); `interface/` tem ícones de tela (busca, sino, mensagem…).
+- O nome de cada arquivo é o código da categoria (ex.: `cuidador-idosos.svg`). A **`folha-categorias.svg`** mostra todas, por grupo, com o nome e o arquivo de cada uma.
+- `folha-azul/coral/creme.svg` são as folhas antigas, só com as 12 primeiras categorias e os ícones de interface.
+- Criou uma categoria nova em `src/config/categories.js`? Rode `node scripts/export-icons.mjs`: ele cria os ícones que faltam em azul/coral/creme (sem mexer nos existentes) e atualiza `com-ponto/`, `selo/` e a folha.
+- Atenção: azul, coral e creme usam tons levemente diferentes da paleta oficial (`#2f2d75`, `#ec6345`, `#f5eedc` em vez de `#302B78`, `#FF633F`, `#F7EBD8`). Os ícones novos seguem esses tons para combinar com os antigos.
 - Desenhos base: [Lucide Icons](https://lucide.dev), licença ISC, uso livre inclusive comercial.
 
 ## Outros arquivos

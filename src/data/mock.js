@@ -1,20 +1,7 @@
 // Categorias do app e perfis de EXEMPLO (fictícios) que aparecem na vitrine
 // enquanto há poucos prestadores reais. Para tirar os exemplos, deixe PROS = [].
 
-export const CATEGORIES = [
-  { id: 'eletrica', name: 'Elétrica', icon: 'Zap' },
-  { id: 'encanamento', name: 'Encanamento', icon: 'Droplet' },
-  { id: 'limpeza', name: 'Limpeza', icon: 'Sparkles' },
-  { id: 'beleza', name: 'Beleza', icon: 'Scissors' },
-  { id: 'aulas', name: 'Aulas', icon: 'BookOpen' },
-  { id: 'jardinagem', name: 'Jardinagem', icon: 'Leaf' },
-  { id: 'fotografia', name: 'Fotografia', icon: 'Camera' },
-  { id: 'design', name: 'Design', icon: 'PenTool' },
-  { id: 'tecnicos', name: 'Técnicos', icon: 'Wrench' },
-  { id: 'contabilidade', name: 'Contabilidade', icon: 'Calculator' },
-  { id: 'consultoria', name: 'Consultoria', icon: 'Briefcase' },
-  { id: 'outros', name: 'Outros', icon: 'LayoutGrid' }
-]
+export { CATEGORIES } from '../config/categories'
 
 const C = { in: '#302B78', co: '#FF633F', gr: '#3E7B5B', pu: '#6B4FA3', bl: '#2F6FB2' }
 
