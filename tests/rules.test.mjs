@@ -256,3 +256,21 @@ test('código de aviso: só o dono grava, lê e apaga', async () => {
   await assertSucceeds(getDocs(query(collection(as('ana'), 'pushTokens'), where('uid', '==', 'ana'))))
   await assertSucceeds(deleteDoc(doc(as('ana'), 'pushTokens/tok-ana')))
 })
+
+/* ---------------- Fotos ---------------- */
+
+const PH = 'https://res.cloudinary.com/ck2jjogb/image/upload/v1/tajunto/abc.jpg'
+const many = n => Array.from({ length: n }, (_, i) => ({ url: PH.replace('abc', 'f' + i) }))
+
+test('prestador salva foto do Cloudinary da TÁ JUNTO, mas não de outro site', async () => {
+  await assertSucceeds(updateDoc(doc(as('bia'), 'pros/bia'), { photoUrl: PH }))
+  await assertFails(updateDoc(doc(as('bia'), 'pros/bia'), { photoUrl: 'https://exemplo.com/x.jpg' }))
+  await assertSucceeds(updateDoc(doc(as('bia'), 'pros/bia'), { photoUrl: null }))
+})
+
+test('portfólio respeita o limite do plano (Free 5, Pro 10)', async () => {
+  await assertSucceeds(updateDoc(doc(as('bia'), 'pros/bia'), { portfolio: many(5) }))
+  await assertFails(updateDoc(doc(as('bia'), 'pros/bia'), { portfolio: many(6) }))
+  await assertSucceeds(updateDoc(doc(as('caio'), 'pros/caio'), { portfolio: many(10) }))
+  await assertFails(updateDoc(doc(as('caio'), 'pros/caio'), { portfolio: many(11) }))
+})

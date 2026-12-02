@@ -7,6 +7,7 @@ import { useAuth, errorText, initialsOf } from '../auth'
 import { PLANS, planById, priceLabel, BADGES, STATUS_PRO } from '../config/plans'
 import { Logo, catById } from '../components/ui'
 import { money } from '../store'
+import { photo } from '../photos'
 
 // Plano pago vale 30 dias a partir da ativação (ver Termos de uso)
 const planEnd = p => p.plan !== 'free' && p.planSince?.toDate ? new Date(p.planSince.toDate().getTime() + 30 * 864e5) : null
@@ -122,7 +123,7 @@ export function Admin() {
                 const [label, tone] = STATUS_PRO[p.status] || ['—', 'indigo']
                 return (
                   <button key={p.id} className={`admin-row${openId === p.id ? ' on' : ''}`} onClick={() => setOpenId(p.id)}>
-                    <span className="avatar" style={{ background: 'var(--indigo)' }}>{initialsOf(p.name)}</span>
+                    {p.photoUrl ? <img className="avatar" src={photo(p.photoUrl, 'avatar')} alt="" /> : <span className="avatar" style={{ background: 'var(--indigo)' }}>{initialsOf(p.name)}</span>}
                     <div style={{ flex: 1, textAlign: 'left' }}>
                       <b>{p.name}</b>
                       <div className="meta">{(p.categoryIds || []).map(c => catById(c)?.name).join(', ')} · {p.bairro}</div>
@@ -163,7 +164,9 @@ function ProDetail({ p, onClose }) {
     <aside className="admin-detail" aria-label={`Cadastro de ${p.name}`}>
       <button className="link" onClick={onClose} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 12 }}><ArrowLeft size={16} /> Voltar para a lista</button>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <span className="avatar lg" style={{ background: 'var(--indigo)', width: 64, height: 64, fontSize: 22 }}>{initialsOf(p.name)}</span>
+        {p.photoUrl
+          ? <img className="avatar lg" src={photo(p.photoUrl, 'big')} alt="" style={{ width: 64, height: 64 }} />
+          : <span className="avatar lg" style={{ background: 'var(--indigo)', width: 64, height: 64, fontSize: 22 }}>{initialsOf(p.name)}</span>}
         <div>
           <h2>{p.name}</h2>
           <p className="meta">{p.headline}</p>
@@ -185,6 +188,23 @@ function ProDetail({ p, onClose }) {
         <div style={{ marginTop: 8 }}>
           {(p.services || []).map(s => <div key={s.name} className="service-row" style={{ padding: '6px 0' }}><span>{s.name}</span><span className="price">{money(s.price)}</span></div>)}
         </div>
+      </div>
+
+      <div className="detail-sec">
+        <h3>Fotos</h3>
+        {!p.photoUrl && !(p.portfolio || []).length && <p className="meta">Sem fotos ainda.</p>}
+        {p.photoUrl && <p className="meta">Foto de perfil <button className="link" disabled={busy} onClick={() => act({ photoUrl: null }, 'Foto de perfil removida')}>remover</button></p>}
+        {(p.portfolio || []).length > 0 && (
+          <div className="portfolio-grid">
+            {p.portfolio.map((ph, i) => (
+              <div key={ph.url} className="portfolio-item">
+                <a href={photo(ph.url, 'full')} target="_blank" rel="noreferrer"><img src={photo(ph.url, 'thumb')} alt={`Trabalho ${i + 1}`} /></a>
+                <button className="portfolio-del" aria-label="Remover foto" disabled={busy} onClick={() => act({ portfolio: p.portfolio.filter((_, j) => j !== i) }, 'Foto removida do portfólio')}>×</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="hint">Remover aqui tira a foto do app. O arquivo continua no Cloudinary (Media Library → pasta tajunto), onde dá para apagar de vez.</p>
       </div>
 
       <div className="detail-sec">

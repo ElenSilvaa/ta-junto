@@ -8,6 +8,7 @@ import { useStore, proById, money, timeAgo } from '../store'
 import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, useAllPros, featuredFirst } from '../components/ui'
 import { useAuth, errorText } from '../auth'
 import { PushCard } from '../components/PushCard'
+import { PortfolioGallery } from '../components/Photos'
 
 const STATUS = {
   aberto: ['Aguardando orçamentos', 'coral'],
@@ -213,6 +214,13 @@ export function ProProfile() {
         <h2 style={{ marginBottom: 8 }}>Sobre</h2>
         <p>{pro.bio || 'Este profissional ainda não escreveu sobre ele.'}</p>
       </section>
+
+      {pro.portfolio?.length > 0 && (
+        <section className="section">
+          <h2 style={{ marginBottom: 10 }}>Trabalhos ({pro.portfolio.length})</h2>
+          <PortfolioGallery items={pro.portfolio} />
+        </section>
+      )}
 
       <section className="section card">
         <h2 style={{ marginBottom: 4 }}>Serviços e preços</h2>

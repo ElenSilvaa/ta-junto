@@ -32,7 +32,8 @@ export function toCard(id, p) {
     responseTime: 'Novo na TÁ JUNTO', available: p.available === false ? 'Pausado' : 'Hoje',
     verified: (p.badges || []).includes('verificado'),
     top: (p.badges || []).includes('top'),
-    plan: p.plan || 'free', status: p.status, whatsapp: p.whatsapp || ''
+    plan: p.plan || 'free', status: p.status, whatsapp: p.whatsapp || '',
+    photoUrl: p.photoUrl || null, portfolio: p.portfolio || []
   }
 }
 

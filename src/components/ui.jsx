@@ -14,6 +14,7 @@ import { useConversations, isUnreadConv } from '../data/live'
 import { useAuth } from '../auth'
 
 import { useStore } from '../store'
+import { photo } from '../photos'
 
 export function Logo({ size = 22, light = false }) {
   return (
@@ -51,6 +52,7 @@ export function TopBar({ title, back = true, right }) {
 }
 
 export function Avatar({ pro, size }) {
+  if (pro.photoUrl) return <img className={`avatar${size ? ' ' + size : ''}`} src={photo(pro.photoUrl, size === 'lg' ? 'big' : 'avatar')} alt="" loading="lazy" />
   return <span className={`avatar${size ? ' ' + size : ''}`} style={{ background: pro.color }}>{pro.initials}</span>
 }
 

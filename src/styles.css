@@ -339,3 +339,24 @@ button.admin-row:hover, .admin-row.on { background: var(--indigo-soft); }
 /* No site publicado no plano grátis do Netlify aparece um selo fixo no canto de baixo.
    Reservamos uma faixa embaixo para ele não cobrir botões, abas e o campo de mensagem. */
 html.has-host-badge { --badge-space: 64px; }
+
+/* ---------- Fotos ---------- */
+img.avatar { object-fit: cover; background: var(--creme-2); padding: 0; }
+.photo-picker { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+.photo-picker-btn { position: relative; border: 0; background: none; padding: 0; flex: none; border-radius: 26px; }
+.photo-picker-btn img { width: 84px; height: 84px; border-radius: 26px; object-fit: cover; display: block; }
+.photo-picker-cam { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: var(--coral); color: var(--carvao); display: grid; place-items: center; border: 3px solid var(--creme); font-weight: 700; }
+.portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.portfolio-item { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--creme-2); }
+.portfolio-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portfolio-del { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(36,36,36,.75); color: #fff; display: grid; place-items: center; }
+.portfolio-add { aspect-ratio: 1; border-radius: 14px; border: 2px dashed var(--line); background: var(--white); color: var(--indigo); display: grid; place-items: center; align-content: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.gallery-item { flex: none; width: 42%; max-width: 180px; aspect-ratio: 1; border: 0; padding: 0; border-radius: 16px; overflow: hidden; scroll-snap-align: start; background: var(--creme-2); }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(20, 18, 40, .94); display: grid; place-items: center; padding: 56px 12px; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; }
+.lb-close { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; display: grid; place-items: center; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; display: grid; place-items: center; }
+.lb-nav.prev { left: 10px; } .lb-nav.next { right: 10px; }
+.lb-count { position: absolute; bottom: calc(16px + var(--badge-space)); left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; }

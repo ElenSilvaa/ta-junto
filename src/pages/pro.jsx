@@ -8,6 +8,7 @@ import { planById, STATUS_PRO, BADGES } from '../config/plans'
 import { useOpportunities, useMyQuotes, useRequest, sendQuote, sendMessage, convId, quotesUsedThisMonth } from '../data/live'
 import { PayButton } from './account'
 import { PushCard } from '../components/PushCard'
+import { ProfilePhotoPicker, PortfolioEditor } from '../components/Photos'
 
 export const quotesUsed = quotesUsedThisMonth
 
@@ -203,6 +204,7 @@ export function Opportunity() {
 export function ProArea() {
   const nav = useNavigate()
   const gate = useProGate()
+  const { updatePro } = useAuth()
   const opps = useOpportunities(gate.pro)
   if (gate.wait) return <main className="screen"><div className="spinner" style={{ margin: '80px auto' }} /></main>
   if (gate.redirect) return <Navigate to={gate.redirect} replace />
@@ -235,6 +237,13 @@ export function ProArea() {
         <button className="btn soft sm" style={{ justifySelf: 'start' }} onClick={() => nav('/cadastro?perfil=profissional')}>Editar cadastro</button>
       </section>
 
+      <section className="section card">
+        <ProfilePhotoPicker url={pro.photoUrl} initials={me.initials} color={me.color} onChange={url => updatePro({ photoUrl: url || null })} />
+        <h2 style={{ marginBottom: 4 }}>Fotos dos seus trabalhos</h2>
+        <p className="hint" style={{ marginBottom: 12 }}>Mostre serviços que você já fez. Clientes escolhem muito pelas fotos.</p>
+        <PortfolioEditor items={pro.portfolio || []} max={plan.photos} onChange={list => updatePro({ portfolio: list })} onUpgrade={() => nav('/planos')} />
+      </section>
+
       <section className="section">
         <h2 style={{ marginBottom: 10 }}>Este mês</h2>
         <div className="stats">
@@ -253,10 +262,10 @@ export function ProArea() {
 
       <section className="section card">
         <h2 style={{ marginBottom: 10 }}>Deixe seu perfil mais forte</h2>
-        {[['Identidade verificada', (pro.badges || []).includes('verificado')], ['Foto de perfil', false], ['3 fotos de trabalhos feitos', false], ['Áreas de atendimento', true]].map(([t, done]) => (
+        {[['Identidade verificada', (pro.badges || []).includes('verificado')], ['Foto de perfil', !!pro.photoUrl], ['3 fotos de trabalhos feitos', (pro.portfolio || []).length >= 3], ['Áreas de atendimento', true]].map(([t, done]) => (
           <div className="service-row" key={t}>
             <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Icon name={done ? 'CheckCircle2' : 'Circle'} color={done ? 'var(--ok)' : 'var(--muted)'} />{t}</span>
-            {!done && <span className="hint">em breve</span>}
+            {!done && <span className="hint">{t === 'Identidade verificada' ? 'feito pela equipe' : 'acima'}</span>}
           </div>
         ))}
       </section>

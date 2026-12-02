@@ -44,7 +44,18 @@ service cloud.firestore {
         && request.resource.data.badges.size() == 0
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && request.resource.data.categoryIds is list && request.resource.data.categoryIds.size() <= 3
-        && request.resource.data.services is list && request.resource.data.services.size() <= 10;
+        && request.resource.data.services is list && request.resource.data.services.size() <= 10
+        && photoOk(request.resource.data) && portfolioLimitOk(request.resource.data, 'free');
+
+      // Fotos: só do Cloudinary da TÁ JUNTO; portfólio com limite do plano (Free 5, Pro 10, Premium 20)
+      function photoOk(d) {
+        return (d.get('photoUrl', null) == null
+                || (d.photoUrl is string && d.photoUrl.matches('^https://res[.]cloudinary[.]com/ck2jjogb/image/upload/.*')))
+          && d.get('portfolio', []) is list;
+      }
+      function portfolioLimitOk(d, plan) {
+        return d.get('portfolio', []).size() <= (plan == 'premium' ? 20 : plan == 'pro' ? 10 : 5);
+      }
 
       // O contador de orçamentos do mês só pode subir de 1 em 1 (ou começar em 1 num mês novo)
       function quotaCounterOk() {
@@ -58,12 +69,14 @@ service cloud.firestore {
       // Exceção: depois de "pedir ajustes", ele pode reenviar (rejeitado -> pendente).
       allow update: if isAdmin() || (isOwner(id)
         && onlyChanges(['name', 'whatsapp', 'bairro', 'city', 'radiusKm', 'categoryIds', 'headline', 'bio',
-                        'services', 'planRequested', 'quotesMonth', 'available', 'updatedAt', 'status', 'reviewNote'])
+                        'services', 'planRequested', 'quotesMonth', 'available', 'updatedAt', 'status', 'reviewNote',
+                        'photoUrl', 'portfolio'])
         && (request.resource.data.status == resource.data.status
             || (resource.data.status == 'rejeitado' && request.resource.data.status == 'pendente'))
         && (request.resource.data.get('planRequested', null) == null || request.resource.data.planRequested in ['free', 'pro', 'premium'])
         && request.resource.data.categoryIds.size() <= 3
         && request.resource.data.services.size() <= 10
+        && photoOk(request.resource.data) && portfolioLimitOk(request.resource.data, resource.data.plan)
         && quotaCounterOk());
 
       allow delete: if isOwner(id) || isAdmin();

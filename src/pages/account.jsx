@@ -5,6 +5,8 @@ import { Check, X, Plus, Trash2, ShieldCheck, Sparkles } from 'lucide-react'
 import { db } from '../firebase'
 import { GoogleAuthProvider, EmailAuthProvider, reauthenticateWithPopup, reauthenticateWithCredential, deleteUser } from 'firebase/auth'
 import { deleteMyData } from '../data/live'
+import { ProfilePhotoPicker } from '../components/Photos'
+import { initialsOf } from '../auth'
 import { useAuth, errorText } from '../auth'
 import { useStore } from '../store'
 import { CATEGORIES } from '../data/mock'
@@ -182,7 +184,8 @@ function ProOnboarding() {
     bio: pro?.bio || '',
     services: pro?.services?.length ? pro.services : [{ name: '', price: '' }],
     docType: 'CPF', docNumber: '', consent: false,
-    planRequested: pro?.planRequested || pro?.plan || 'free'
+    planRequested: pro?.planRequested || pro?.plan || 'free',
+    photoUrl: pro?.photoUrl || null
   })
   const set = (k, v) => setF(x => ({ ...x, [k]: v }))
 
@@ -221,7 +224,7 @@ function ProOnboarding() {
     const services = f.services.filter(s => s.name.trim() && Number(s.price) > 0).map(s => ({ name: s.name.trim(), price: Number(s.price) }))
     const data = {
       name: f.name.trim(), whatsapp: f.whatsapp, bairro: f.bairro.trim(), city: 'Cajamar', radiusKm: f.radiusKm,
-      categoryIds: f.categoryIds, headline: f.headline.trim(), bio: f.bio.trim(), services,
+      categoryIds: f.categoryIds, headline: f.headline.trim(), bio: f.bio.trim(), services, photoUrl: f.photoUrl || null,
       planRequested: f.planRequested === (pro?.plan || 'free') ? null : f.planRequested
     }
     try {
@@ -248,6 +251,7 @@ function ProOnboarding() {
       <h1 style={{ marginBottom: 18 }}>{STEPS[step]}</h1>
 
       {step === 0 && <>
+        <ProfilePhotoPicker url={f.photoUrl} initials={initialsOf(f.name)} onChange={url => set('photoUrl', url)} />
         <div className="field"><label htmlFor="pn">Nome que aparece no perfil</label><input id="pn" value={f.name} onChange={e => set('name', e.target.value)} placeholder="Ex.: Rafael Moreira" /></div>
         <div className="field"><label htmlFor="pw">WhatsApp</label><input id="pw" type="tel" inputMode="tel" value={f.whatsapp} onChange={e => set('whatsapp', maskPhone(e.target.value))} placeholder="(11) 90000-0000" /><span className="hint">Usado pela equipe para falar com você. Não aparece para clientes.</span></div>
         <div className="field"><label htmlFor="pb">Bairro onde você fica</label><input id="pb" value={f.bairro} onChange={e => set('bairro', e.target.value)} placeholder="Ex.: Jordanésia" /></div>
