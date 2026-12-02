@@ -75,8 +75,16 @@ export function AuthProvider({ children }) {
     const uid = user.uid
     const done = k => setLoadedFor(l => (l[k] === uid ? l : { ...l, [k]: uid }))
     const offs = [
-      onSnapshot(doc(db, 'users', uid), s => { setProfile(s.exists() ? s.data() : null); done('profile') }, () => { setProfile(null); done('profile') }),
-      onSnapshot(doc(db, 'pros', uid), s => { setPro(s.exists() ? { id: s.id, ...s.data() } : null); done('pro') }, () => { setPro(null); done('pro') })
+      // "Não existe" vindo só do cache do aparelho não conta: espera a resposta do servidor
+      // (senão, logo após limpar o navegador, o app pediria o cadastro de novo por engano)
+      onSnapshot(doc(db, 'users', uid), { includeMetadataChanges: true }, s => {
+        if (!s.exists() && s.metadata.fromCache) return
+        setProfile(s.exists() ? s.data() : null); done('profile')
+      }, () => { setProfile(null); done('profile') }),
+      onSnapshot(doc(db, 'pros', uid), { includeMetadataChanges: true }, s => {
+        if (!s.exists() && s.metadata.fromCache) return
+        setPro(s.exists() ? { id: s.id, ...s.data() } : null); done('pro')
+      }, () => { setPro(null); done('pro') })
     ]
     getDoc(doc(db, 'admins', uid)).then(s => setIsAdmin(s.exists())).catch(() => setIsAdmin(false)).finally(() => done('admin'))
     return () => offs.forEach(f => f())
