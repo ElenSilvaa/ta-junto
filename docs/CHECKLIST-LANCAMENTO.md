@@ -32,7 +32,7 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 13. **Backup** — exportação periódica do banco (manual no plano grátis).
 
 ## ⚪ Mais para frente
-14. Domínio próprio (ex.: tajunto.com.br, cerca de R$ 40 por ano)
+14. Domínio próprio (ex.: tajunto.com.br, cerca de R$ 40 por ano) — **comprar depois de vender os 5 primeiros planos**, junto com a mudança da hospedagem para o Firebase Hosting (grátis e sem o selo do Netlify)
 15. MEI/CNPJ e atualização dos termos com os dados da empresa
 16. Pagamento com ativação automática do plano
 17. Busca por distância real (localização do cliente)
