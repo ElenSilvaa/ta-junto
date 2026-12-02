@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TÁ JUNTO — Identidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: estúdio brasileiro apresentando rápido e direto, pop mas profissional.
+   IDEA: um caderno de marca modular, blocos de cor que se encaixam como azulejos.
+   PICTURE: os três logos vivos; a proposta escolhida se espalha por ícone, posts e app.
+   COLOUR and TYPE: creme de fundo, índigo dominante, coral de destaque, lima só sobre índigo; Plus Jakarta Sans 800 + DM Sans.
+   LAYOUT: faixas de cor de ponta a ponta, grades modulares assimétricas, tudo empilha abaixo de 600px. */
+:root{color-scheme:light;--in:#302B78;--co:#FF633F;--li:#C7F36B;--cr:#F7EBD8;--ca:#242424;--bg:var(--cr);--ink:var(--ca);--soft:#ece0cb}
+:root[data-theme=dark]{--bg:#1d1a4d;--ink:#F7EBD8;--soft:#29256a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1a4d;--ink:#F7EBD8;--soft:#29256a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+h3{font-size:20px;font-weight:800}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;opacity:.85}
+.small{font-size:13px;opacity:.75}
+.grid{display:grid;gap:16px}
+.box{border-radius:22px;padding:22px;overflow:hidden;position:relative}
+.on-light{--wa:var(--in);--wb:var(--co);background:var(--cr);color:var(--ca)}
+.on-dark{--wa:var(--cr);--wb:var(--co);background:var(--in);color:var(--cr)}
+.on-coral{--wa:var(--in);--wb:var(--in);background:var(--co);color:var(--in)}
+.on-lime{--wa:var(--in);--wb:var(--in);background:var(--li);color:var(--in)}
+.mono{--wa:var(--ca);--wb:var(--ca);background:#fff;color:var(--ca)}
+/* Wordmarks */
+.wm{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;line-height:1;color:var(--wa);white-space:nowrap;display:inline-block}
+.w1{letter-spacing:-.045em;word-spacing:.12em;padding-top:.18em}
+.w1 .ac{position:relative}
+.w1 .ac::after{content:"";position:absolute;left:.2em;top:-.1em;width:.4em;height:.15em;border-radius:1em;background:var(--wb);transform:rotate(-32deg)}
+.w2{display:inline-grid;line-height:.84;letter-spacing:-.03em;padding-top:.22em}
+.w2 .t{color:var(--wb)}
+.w2 .ac2{position:relative}
+.w2 .ac2::after{content:"";position:absolute;left:.3em;top:-.28em;width:.26em;height:.26em;border-radius:0 100% 0 0;background:var(--wa)}
+.w3{letter-spacing:-.035em}
+.w3 .tag{display:inline-block;background:var(--wb);color:var(--cr);border-radius:.3em .3em .3em .05em;padding:.04em .2em .1em;margin-right:.1em}
+.mono .w3 .tag{color:#fff}
+.sym{display:block}
+.w4{display:inline-grid;line-height:.86;letter-spacing:-.04em;transform:skewX(-9deg)}
+.w4 .dot{color:var(--wb)}
+/* Hero */
+.hero{background:var(--in);color:var(--cr);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+.stage{background:var(--cr);border-radius:28px;min-height:320px;display:grid;place-items:center;gap:18px;padding:28px;position:relative;overflow:hidden}
+.stage .big{font-size:clamp(46px,8vw,92px)}
+.stage .deco{position:absolute;width:120px;height:120px;right:-30px;bottom:-30px;border-radius:120px 0 0 0;background:var(--li)}
+.stage .deco2{position:absolute;width:70px;height:70px;left:-18px;top:-18px;border-radius:0 0 70px 0;background:var(--co)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pick button,.choose{font:700 15px "DM Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:44px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--li);color:var(--in);border-color:var(--li)}
+button:focus-visible{outline:3px solid var(--co);outline-offset:3px}
+/* Concept */
+.pillars{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-top:20px}
+.pillars div{border-radius:18px;padding:16px;background:var(--soft)}
+.pillars b{font-family:"Plus Jakarta Sans";font-size:17px;display:block}
+/* Proposals */
+.props{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:24px}
+.prop{border-radius:26px;background:var(--soft);padding:14px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent}
+.prop.sel{border-color:var(--co)}
+.prop .main{min-height:170px;display:grid;place-items:center;font-size:clamp(40px,5vw,56px)}
+.prop .row{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px}
+.prop .row .box{padding:12px;display:grid;place-items:center;min-height:96px}
+.prop .row .sym{width:60px;height:60px}
+.hz{display:flex;align-items:center;gap:.3em;font-size:24px}
+.hz .sym{width:1.5em!important;height:1.5em!important}
+.prop .txt{padding:8px 8px 4px}
+.prop .txt p{font-size:15px}
+.prop .txt .num{font:800 14px "Plus Jakarta Sans";color:var(--co)}
+.choose{align-self:flex-start;margin:0 8px 8px}
+.prop.sel .choose{background:var(--co);border-color:var(--co);color:var(--cr)}
+/* Palette */
+.pal{display:grid;grid-template-columns:4.5fr 3fr 1.5fr .7fr .5fr;border-radius:22px;overflow:hidden;min-height:200px;margin-top:20px}
+.pal div{padding:14px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px}
+.pal b{font:800 17px "Plus Jakarta Sans"}
+.rules{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:16px}
+.rule{border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}
+.rule .ab{font:800 28px "Plus Jakarta Sans";min-width:58px}
+/* Type */
+.type{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:20px}
+.spec{font-family:"Plus Jakarta Sans";font-weight:800;font-size:clamp(56px,9vw,110px);line-height:.9;letter-spacing:-.04em}
+/* Elements */
+.els{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin-top:20px}
+.pattern{display:grid;grid-template-columns:repeat(6,1fr);border-radius:22px;overflow:hidden}
+.pattern i{aspect-ratio:1;display:block}
+.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.icons div{background:var(--cr);color:var(--ca);border-radius:18px;padding:14px 8px;text-align:center;font-size:13px;font-weight:500}
+.icons svg{width:40px;height:40px;display:block;margin:0 auto 6px}
+/* Applications */
+.apps{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;align-items:flex-end}
+.ic{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;box-shadow:0 10px 24px #0003}
+.ic .sym{width:64px;height:64px}
+.ic.s{width:60px;height:60px;border-radius:15px}.ic.s .sym{width:40px;height:40px}
+.apps figure{margin:0;text-align:center;font-size:13px}
+.posts{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:20px}
+.post{aspect-ratio:4/5;border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.post h3{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.03em;position:relative}
+.post .ft{display:flex;justify-content:space-between;align-items:center;font-size:18px;position:relative}
+.post .bigsym{position:absolute;width:62%;right:-8%;bottom:14%;opacity:1}
+.phones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;margin-top:24px}
+.phone{width:290px;height:600px;border-radius:40px;border:10px solid var(--ca);background:var(--cr);color:var(--ca);overflow:hidden;display:flex;flex-direction:column;font-size:13px;box-shadow:0 20px 40px #0003}
+.sb{display:flex;justify-content:space-between;padding:10px 18px 4px;font-weight:700;font-size:12px}
+.ph{padding:8px 16px 14px}
+.ph .top{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--li);display:grid;place-items:center;font:800 13px "Plus Jakarta Sans";color:var(--in)}
+.ph h4{font:800 21px/1.1 "Plus Jakarta Sans";margin:14px 0 10px;letter-spacing:-.02em}
+.search{background:#fff;border-radius:14px;padding:11px 14px;display:flex;gap:8px;align-items:center;color:#666}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px}
+.cats div{background:#fff;border-radius:14px;padding:8px 2px;text-align:center;font-size:10.5px;font-weight:500}
+.cats svg{width:24px;height:24px;display:block;margin:0 auto 3px}
+.sec{display:flex;justify-content:space-between;padding:14px 16px 6px;font-weight:700}
+.sec span{color:var(--co)}
+.pro{margin:0 16px 8px;background:#fff;border-radius:16px;padding:10px;display:flex;gap:10px;align-items:center}
+.pro .pf{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;font:800 15px "Plus Jakarta Sans";color:var(--cr)}
+.pro b{display:block;font-size:13.5px}
+.pro small{opacity:.7}
+.tagl{background:var(--li);color:var(--in);font-weight:700;border-radius:8px;padding:1px 6px;font-size:10.5px}
+.nav{margin-top:auto;display:flex;justify-content:space-around;padding:10px 0 16px;background:#fff;font-size:10.5px}
+.nav span{display:grid;justify-items:center;gap:2px}.nav i{width:18px;height:18px;border-radius:6px;background:#ddd;display:block}
+.nav .on{color:var(--in);font-weight:700}.nav .on i{background:var(--co)}
+.opp{margin:0 16px 10px;background:#fff;border-radius:16px;padding:12px}
+.opp .h{display:flex;justify-content:space-between;font-weight:700;font-size:13.5px}
+.opp p{font-size:12.5px;margin:4px 0 8px;opacity:.8}
+.opp .b{display:flex;gap:6px}
+.opp .b span{flex:1;text-align:center;border-radius:10px;padding:8px;font-weight:700;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.stats div{background:#ffffff1a;border-radius:12px;padding:8px}
+.stats b{font:800 18px "Plus Jakarta Sans";display:block;color:var(--li)}
+.hands{grid-template-columns:minmax(0,560px);margin-top:22px}
+.hand{border-radius:26px;background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent}
+.hand.sel{border-color:var(--co)}
+.hand .tiles{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:10px;aspect-ratio:1.6}
+.hand .tiles .box{padding:12px;display:grid;place-items:center}
+.hand .tiles .box:first-child{grid-row:1/3}
+.hand .tiles .box:first-child .sym{width:72%!important;height:72%!important}
+.hand .tiles .box .sym{width:58px;height:58px}
+.hand .txt{padding:4px 8px}.hand .txt p{font-size:15px;margin-top:6px}
+.hand.sel .choose{background:var(--co);border-color:var(--co);color:var(--cr)}
+.next{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:20px}
+.next div{border-radius:18px;padding:18px;background:var(--soft)}
+@media(max-width:760px){.hero .wrap,.type,.els{grid-template-columns:1fr}}
+@media(max-width:600px){.pal{grid-template-columns:1fr;min-height:0}.pal div{min-height:64px}.prop .row{grid-template-columns:1fr 1fr}.prop .row .box:nth-child(2){grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:no-preference){.stage .big,.stage .sym{animation:pop .5s cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{transform:scale(.85);opacity:0}}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>TÁ JUNTO: uma marca pop, conectada e brasileira</h1>
+      <p class="lead">Versão rápida da identidade: conceito, quatro caminhos de logo e um sistema enxuto que já serve para o app. Caminho escolhido: proposta 3, agora com símbolo de aperto de mão. As outras propostas ficam aqui para comparar.</p>
+      <div class="pick" role="group" aria-label="Proposta em visualização">
+        <button data-p="0">1 · Acento</button><button data-p="1">2 · Encaixe</button><button data-p="2">3 · Tá junto</button><button data-p="3">4 · Juntos (sua ref.)</button>
+      </div>
+    </div>
+    <div class="stage on-light"><span class="deco"></span><span class="deco2"></span><div data-s="sym-light" style="width:110px;height:110px"></div><div class="big" data-s="word"></div></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Conceito: Pop Conectado</h2>
+    <p class="lead">A marca fala como a expressão fala: curta, calorosa e com atitude. O sinal gráfico de cada proposta nasce do próprio nome (o acento, o encaixe, o abraço), não de pins, casinhas ou mãos. A cor faz o trabalho de “pop”; a geometria limpa faz o trabalho de “confiável”.</p>
+    <div class="grid pillars">
+      <div><b>Proximidade</b>Linguagem de conversa: “Precisou? Tá junto.”</div>
+      <div><b>Confiança</b>Índigo como base institucional, tipografia firme.</div>
+      <div><b>Movimento</b>Diagonais e quartos de círculo que giram e encaixam.</div>
+      <div><b>Brasil hoje</b>Cor de feira e azulejo, sem clichê de verde e amarelo.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Quatro caminhos de logo</h2>
+    <p>Cada um com lettering, símbolo de app, versão horizontal e monocromática. Nada está aprovado: escolha um para eu refinar.</p>
+    <div class="grid props" id="props"></div>
+  </div>
+</section>
+
+<section class="band" id="maos" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Proposta 3: símbolo de aperto de mão</h2>
+    <p>O lettering “tá junto” fica, e o símbolo agora é um aperto de mão: o gesto real entre cliente e profissional, desenhado redondo e amigável. Ele já está aplicado em todas as peças abaixo.</p>
+    <div class="grid hands" id="hands"></div>
+  </div>
+</section>
+
+<section class="band on-dark">
+  <div class="wrap">
+    <h2>Paleta com hierarquia</h2>
+    <p>As cinco cores do briefing ficam, mas com papéis fixos. A largura de cada faixa é a proporção de uso.</p>
+    <div class="pal">
+      <div style="background:var(--cr);color:var(--in)"><b>Creme</b>#F7EBD8 · fundo · 45%</div>
+      <div style="background:#3f39a0;color:var(--cr)"><b>Índigo</b>#302B78 · marca e texto · 30%</div>
+      <div style="background:var(--co);color:var(--in)"><b>Coral</b>#FF633F · ação · 15%</div>
+      <div style="background:var(--li);color:var(--in)"><b>Lima</b>#C7F36B · 7%</div>
+      <div style="background:var(--ca);color:var(--cr)"><b>Carvão</b>3%</div>
+    </div>
+    <p class="small" style="margin-top:8px">O índigo aparece mais claro aqui só para destacar do fundo da faixa.</p>
+    <div class="grid rules">
+      <div class="rule" style="background:var(--cr);color:var(--in)"><span class="ab">Aa</span><span>Índigo sobre creme: contraste 10:1. Texto principal.</span></div>
+      <div class="rule" style="background:var(--in);color:var(--li);border:2px solid #ffffff33"><span class="ab">Aa</span><span style="color:var(--cr)">Lima sobre índigo: 9:1. Lima nunca sobre creme (some).</span></div>
+      <div class="rule" style="background:var(--co);color:var(--ca)"><span class="ab">Aa</span><span>Coral é para botões e destaques. Texto em carvão (5:1), não em branco (2,9:1).</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Tipografia gratuita</h2>
+    <div class="grid type">
+      <div class="box on-light" style="background:#fff">
+        <div class="spec" style="color:var(--in)">Aa Tá<br><span style="color:var(--co)">junto.</span></div>
+        <p style="margin-top:14px"><b>Plus Jakarta Sans</b>, 700 e 800. Títulos, números e base do lettering. Geométrica e amigável, com aberturas largas que leem bem no celular.</p>
+      </div>
+      <div class="box on-dark">
+        <div style="font:500 36px/1.1 'DM Sans';margin-bottom:12px">Encontre um eletricista perto de você.</div>
+        <p><b>DM Sans</b>, 400 a 700. Textos de interface, listas, conversa e orçamento. Neutra, ótima em tamanhos pequenos.</p>
+        <p class="small">Ambas no Google Fonts, licença OFL: uso livre no app, no site e em material impresso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Elementos gráficos e ícones</h2>
+    <p>Um módulo quadrado com quartos de círculo, pílulas e pontos. Gira e combina para fazer fundos, molduras de foto e transições, como um azulejo contemporâneo.</p>
+    <div class="grid els">
+      <div class="pattern" id="pattern" aria-hidden="true"></div>
+      <div>
+        <div class="icons" id="icons"></div>
+        <p class="small" style="margin-top:10px">Ícones: traço de 2px com cantos redondos em índigo e um ponto coral como assinatura. Base sugerida para o app: Phosphor ou Lucide (open source), no mesmo traço.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Aplicações</h2>
+    <p>Tudo abaixo usa a proposta selecionada no topo.</p>
+    <h3 style="margin-top:24px">Ícone de aplicativo</h3>
+    <div class="apps" id="apps"></div>
+    <h3 style="margin-top:36px">Redes sociais</h3>
+    <div class="grid posts" id="posts"></div>
+    <h3 style="margin-top:36px">Interface mobile</h3>
+    <div class="phones">
+      <div class="phone" aria-label="Tela inicial do cliente">
+        <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="ph"><div class="top"><span data-s="word-sm"></span><span class="av">MA</span></div>
+          <h4>Do que você precisa hoje?</h4>
+          <div class="search">⌕ <span>Buscar serviço ou profissional</span></div></div>
+        <div class="cats" id="cats"></div>
+        <div class="sec">Perto de você em Cajamar <span>Ver todos</span></div>
+        <div class="pro"><div class="pf" style="background:var(--in)">RM</div><div style="flex:1"><b>Rafael M.</b><small>Eletricista · 4,9 ★ · 1,2 km</small></div><span class="tagl">Hoje</span></div>
+        <div class="pro"><div class="pf" style="background:var(--co)">JS</div><div style="flex:1"><b>Juliana S.</b><small>Diarista · 4,8 ★ · 2,0 km</small></div><span class="tagl">Amanhã</span></div>
+        <div class="nav"><span class="on"><i></i>Início</span><span><i></i>Buscar</span><span><i></i>Pedidos</span><span><i></i>Conversas</span></div>
+      </div>
+      <div class="phone" aria-label="Painel de oportunidades do profissional">
+        <div style="background:var(--in);color:var(--cr);--wa:var(--cr);--wb:var(--co)">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="ph"><div class="top"><span data-s="word-sm"></span><span class="av">RM</span></div>
+            <h4 style="color:var(--cr)">Bom dia, Rafael. 3 pedidos novos.</h4>
+            <div class="stats"><div><b>3</b>novos</div><div><b>8</b>na semana</div><div><b>4,9</b>nota</div></div></div>
+        </div>
+        <div class="sec" style="padding-top:16px">Oportunidades <span>Filtrar</span></div>
+        <div class="opp"><div class="h"><span>Troca de chuveiro</span><span class="tagl">1,5 km</span></div><p>Jardim Bela Vista · para hoje à tarde</p><div class="b"><span style="background:var(--co);color:var(--ca)">Enviar orçamento</span><span style="background:var(--cr)">Conversar</span></div></div>
+        <div class="opp"><div class="h"><span>Instalar 4 tomadas</span><span class="tagl">3 km</span></div><p>Polvilho · flexível esta semana</p><div class="b"><span style="background:var(--co);color:var(--ca)">Enviar orçamento</span><span style="background:var(--cr)">Conversar</span></div></div>
+        <div class="nav"><span class="on"><i></i>Painel</span><span><i></i>Agenda</span><span><i></i>Conversas</span><span><i></i>Perfil</span></div>
+      </div>
+    </div>
+    <p class="small" style="text-align:center;margin:12px auto 0">Nomes, notas e pedidos são exemplos fictícios.</p>
+  </div>
+</section>
+
+<section class="band on-dark">
+  <div class="wrap">
+    <h2>Próximo passo</h2>
+    <div class="grid next">
+      <div style="background:#ffffff14"><b>1. Escolha um caminho.</b> Basta dizer 1, 2, 3 ou 4, ou misturar (ex.: símbolo do 2 com lettering do 1).</div>
+      <div style="background:#ffffff14"><b>2. Eu refino e exporto.</b> SVG do logo e do símbolo, ícone do app e tokens de cor e tipo prontos para o código.</div>
+      <div style="background:#ffffff14"><b>3. Partimos para o app.</b> Com o sistema definido, as telas do cliente e do profissional saem rápido.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const C={in:'#302B78',co:'#FF633F',li:'#C7F36B',cr:'#F7EBD8',ca:'#242424'};
+const SETS={light:{a:C.in,b:C.co,d:C.in},dark:{a:C.cr,b:C.co,d:C.li},coral:{a:C.in,b:C.cr,d:C.in},lime:{a:C.in,b:C.co,d:C.in},mono:{a:C.ca,b:C.ca,d:C.ca}};
+let uid=0,alt=0;
+const MK=(id,inner)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><rect x="-20" y="-20" width="140" height="140" fill="#fff"/>${inner}</mask>`;
+/* Aperto de mão arredondado: punho índigo + palma com 3 cortes de dedos; mão coral por cima, com punho próprio e borda em onda */
+const HANDS=(k,c)=>{const id='h'+(uid++);
+ const T=`<rect x="34" y="10" width="50" height="22" rx="11"/><rect x="88" y="5" width="11" height="32" rx="5.5"/><path d="M22 38Q22 16 44 16H68V44Q68 57 54 57Q45 57 40 49Q34 41 22 45Z"/>`;
+ return `<defs>${MK(id,`<g fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="round">${T}</g><path d="M62 52H96M58 64H96M62 76H96" stroke="#000" stroke-width="5" stroke-linecap="round"/>`)}</defs><g transform="translate(50 50) scale(.8) translate(-50 -50) rotate(30 50 50) translate(0 4)"><rect x="4" y="34" width="11" height="52" rx="5.5" fill="${c.a}"/><rect x="22" y="30" width="64" height="56" rx="18" fill="${c.a}" mask="url(#${id})"/><g fill="${c.b}">${T}</g></g>`};
+const HN=[{n:'Aperto de mão arredondado',d:'Partimos da lógica da referência (duas mãos, punhos separados, dedos marcados por cortes), mas redesenhado do zero: tudo com cantos redondos, inclinado a 30° em vez de losango, borda em onda entre as mãos e punho próprio na mão coral. Índigo é quem precisa, coral é quem faz.'}];
+const J={light:[C.co,C.li],dark:[C.co,C.li],coral:[C.in,C.li],lime:[C.co,C.in],mono:[C.ca,C.ca]};
+const sym=(i,set)=>{const c=SETS[set],j=J[set];const s=[
+ `<circle cx="40" cy="60" r="24" fill="${c.d}"/><rect x="60" y="36" width="16" height="48" rx="8" fill="${c.a}"/><rect x="54" y="10" width="36" height="16" rx="8" transform="rotate(-32 72 18)" fill="${c.b}"/>`,
+ `<path d="M50 50L10 50A40 40 0 0 1 50 10Z" fill="${c.a}"/><path d="M50 50L90 50A40 40 0 0 1 50 90Z" fill="${c.b}"/><circle cx="70" cy="30" r="13" fill="${c.d}"/>`,
+ HANDS(alt,c),
+ `<circle cx="40" cy="20" r="11" fill="${j[0]}"/><path d="M45 43 L19 77" stroke="${j[0]}" stroke-width="21" stroke-linecap="round"/><circle cx="81" cy="22" r="10" fill="${j[1]}"/><path d="M79 44C76 70 63 87 45 85C37 84 32 79 33 73" fill="none" stroke="${j[1]}" stroke-width="18" stroke-linecap="round"/>`][i];
+ return `<svg class="sym" viewBox="0 0 100 100" role="img" aria-label="Símbolo TÁ JUNTO" style="width:100%;height:100%">${s}</svg>`};
+const word=i=>['<span class="wm w1" aria-label="tá junto">t<span class="ac">a</span> junto</span>',
+ '<span class="wm w2" aria-label="TÁ JUNTO"><span class="t">T<span class="ac2">A</span></span><span>JUNTO</span></span>',
+ '<span class="wm w3" aria-label="tá junto"><span class="tag">tá</span>junto</span>',
+ '<span class="wm w4" aria-label="TÁ JUNTO"><span>TÁ</span><span>JUNTO<span class="dot">.</span></span></span>'][i];
+const hz=(i,set)=>`<span class="hz">${sym(i,set)}${word(i)}</span>`;
+const P=[
+ {n:'Acento',idea:'O acento agudo vira uma pílula coral que “acende” a palavra. No símbolo, o á vira um monograma: bojo, haste e acento.',why:'Mais tipográfico e direto; o símbolo é dono do “á”, letra que nenhum concorrente usa.',risk:'Pede ajuste fino de espaçamento no lettering final.'},
+ {n:'Encaixe',idea:'Dois quartos de círculo que se tocam no centro: duas partes diferentes formando um movimento só. Caixa alta, bloco empilhado.',why:'O mais pop e modular; o símbolo gera todo o sistema de padrões.',risk:'Mais abstrato: precisa de comunicação para ganhar significado.'},
+ {n:'Abraço',idea:'Dois arcos que acolhem um ponto: alguém que precisa, alguém que faz, e o encontro no meio. “tá” vira etiqueta de conversa.',why:'O mais caloroso e humano, ótimo para o tom “Precisou? Tá junto.”',risk:'Arcos lembram parênteses: o lettering carrega mais a identidade.'},
+ {n:'Juntos',idea:'Sua referência: duas figuras, coral e lima, que se cruzam e formam um J. TÁ JUNTO empilhado em itálico pesado, com o ponto coral de “tá resolvido”.',why:'O mais expressivo e reconhecível; já nasce com cara de app e funciona muito bem como ícone.',risk:'O briefing evitava “bonequinhos”. Aqui as figuras são abstratas o bastante, mas vale manter as formas simples: sem braços nem rostos.'}];
+P[2]={n:'Tá junto (escolhida)',idea:'Lettering com “tá” em etiqueta de conversa e “junto” em índigo. O símbolo é um aperto de mão arredondado, em índigo e coral.',why:'Caloroso e conversado, perfeito para “Precisou? Tá junto.”',risk:'Aperto de mão é um tema comum em marketplaces: a forma arredondada e as cores precisam ser mantidas para seguir própria.'};
+let cur=2;try{const v=localStorage.getItem('tj-p2');if(v!==null)cur=+v}catch(e){}
+const hands=document.getElementById('hands');
+const drawHands=()=>{hands.innerHTML=HN.map((h,k)=>{const sv=s=>{const o=alt;alt=k;const r=sym(2,s);alt=o;return r};return `<article class="hand${k===alt?' sel':''}">
+ <div class="tiles"><div class="box on-light" style="background:#fff">${sv('light')}</div><div class="box on-dark">${sv('dark')}</div><div class="box mono">${sv('mono')}</div></div>
+ <div class="txt"><h3>${h.n}</h3><p>${h.d}</p></div>
+ </article>`}).join('')};
+const props=document.getElementById('props');
+const drawProps=()=>{props.innerHTML=P.map((p,i)=>`<article class="prop${i===cur?' sel':''}">
+ <div class="box on-light main" style="background:#fff">${word(i)}</div>
+ <div class="row"><div class="box on-dark">${sym(i,'dark')}</div><div class="box on-coral">${hz(i,'coral')}</div><div class="box mono">${sym(i,'mono')}</div></div>
+ <div class="txt"><div class="num">Proposta ${i+1}</div><h3>${p.n}</h3><p style="margin-top:8px">${p.idea}</p><p><b>Força:</b> ${p.why}</p><p><b>Atenção:</b> ${p.risk}</p></div>
+ <button class="choose" data-p="${i}">${i===cur?'Em visualização':'Ver aplicado'}</button></article>`).join('')};
+const pat=document.getElementById('pattern');
+const shapes=['border-radius:0 0 100% 0','border-radius:100% 0 0 0','border-radius:50%','border-radius:0 100% 0 0','','border-radius:0 0 0 100%'];
+const cols=[C.in,C.co,C.li,C.cr,C.in,C.co];
+pat.innerHTML=Array.from({length:24},(_,k)=>{const bg=[C.cr,C.in,C.co,C.li][(k*7+3)%4];let fg=cols[(k*5+1)%6];if(fg===bg)fg=C.in===bg?C.co:C.in;return `<i style="background:${bg};display:grid"><b style="background:${fg};${shapes[(k*11)%6]};${k%4===1?'margin:22%;':''}"></b></i>`}).join('');
+const IC=[['Eletricista','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],['Encanador','<path d="M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12z"/>'],['Limpeza','<path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'],['Fotógrafo','<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="m8 7 2-3h4l2 3"/>'],['Aulas','<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>'],['Jardinagem','<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/>'],['Beleza','<rect x="8" y="10" width="8" height="11" rx="2"/><path d="M10 10V5h4v5"/>'],['Técnicos','<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>']];
+const ico=(p,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${C.in}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${s||''}>${p}<circle cx="20" cy="20" r="2.2" fill="${C.co}" stroke="none"/></svg>`;
+document.getElementById('icons').innerHTML=IC.slice(0,6).map(([n,p])=>`<div>${ico(p)}${n}</div>`).join('');
+document.getElementById('cats').innerHTML=IC.map(([n,p])=>`<div>${ico(p)}${n}</div>`).join('');
+const render=()=>{
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===cur));
+ document.querySelector('[data-s="sym-light"]').innerHTML=sym(cur,'light');
+ document.querySelector('[data-s="word"]').innerHTML=word(cur);
+ document.querySelectorAll('[data-s="word-sm"]').forEach(e=>e.innerHTML=word(cur));
+ drawProps();drawHands();
+ document.getElementById('apps').innerHTML=[['Índigo','dark',C.in,''],['Coral','coral',C.co,''],['Creme','light',C.cr,''],['Lima','lime',C.li,'']].map(([n,s,bg])=>`<figure><div class="ic" style="background:${bg}">${sym(cur,s)}</div><figcaption>${n}</figcaption></figure>`).join('')+`<figure><div class="ic s" style="background:${C.in}">${sym(cur,'dark')}</div><figcaption>60 px</figcaption></figure><figure><div class="ic s" style="background:#fff;border:1px solid #0001">${sym(cur,'mono')}</div><figcaption>Mono</figcaption></figure>`;
+ document.getElementById('posts').innerHTML=
+ `<div class="post on-dark"><h3><span style="color:var(--li)">Precisou?</span><br>Tá junto.</h3><div class="bigsym">${sym(cur,'dark')}</div><div class="ft">${word(cur)}<span class="small">@tajunto</span></div></div>`+
+ `<div class="post on-coral"><h3 style="color:var(--in)">Quem precisa encontra. Quem faz acontece.</h3><div class="ft" style="--wa:var(--in);--wb:var(--in)">${word(cur)}<span>→</span></div></div>`+
+ `<div class="post on-light" style="background:#fff"><h3 style="color:var(--in)">Profissionais de Cajamar a um toque.</h3><div class="icons" style="grid-template-columns:repeat(3,1fr)">${IC.slice(0,6).map(([n,p])=>`<div style="background:var(--cr);padding:10px 4px">${ico(p,'style="width:30px;height:30px"')}</div>`).join('')}</div><div class="ft">${word(cur)}<span class="tagl" style="font-size:13px">Em breve</span></div></div>`;
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-alt]');if(a){alt=+a.dataset.alt;cur=2;try{localStorage.setItem('tj-alt',alt);localStorage.setItem('tj-p2',2)}catch(x){}render();return}const b=e.target.closest('[data-p]');if(!b)return;cur=+b.dataset.p;try{localStorage.setItem('tj-p2',cur)}catch(x){}render();if(b.classList.contains('choose'))document.querySelector('.hero').scrollIntoView({behavior:'smooth'})});
+render();
+}
+</script>
+</body>
+</html>
