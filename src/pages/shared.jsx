@@ -17,11 +17,11 @@ export function Welcome() {
   const { setRole } = useStore()
   return (
     <main className="welcome">
-      <span className="shape1" aria-hidden="true" /><span className="shape2" aria-hidden="true" />
       <Logo size={30} light />
+      <div className="art" aria-hidden="true"><span className="shape1" /><span className="shape2" /><span className="shape3" /></div>
       <div className="bottom">
         <h1>Precisou? Tá junto.</h1>
-        <p style={{ fontSize: 17, opacity: .9, marginBottom: 10 }}>Quem precisa encontra. Quem faz acontece. Profissionais de Cajamar, a um toque.</p>
+        <p className="lead">Quem precisa encontra. Quem faz acontece. Profissionais de Cajamar, a um toque.</p>
         <button className="role-btn" style={{ background: 'var(--coral)', color: 'var(--carvao)' }} onClick={() => { setRole('cliente'); nav('/inicio', { replace: true }) }}>
           <span className="ico" style={{ background: 'var(--creme)', color: 'var(--indigo)' }}><Search size={22} /></span>
           <span><b>Preciso de um serviço</b><small>Encontre e peça orçamentos grátis</small></span>
