@@ -12,7 +12,7 @@ export default defineConfig({
       filename: 'sw.js',
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png', 'badge-96.png'],
       injectManifest: { maximumFileSizeToCacheInBytes: 3 * 1024 * 1024 },
       manifest: {
         name: 'TÁ JUNTO',
@@ -20,11 +20,13 @@ export default defineConfig({
         description: 'Conexões que fazem acontecer. Encontre profissionais perto de você.',
         lang: 'pt-BR',
         theme_color: '#302B78',
-        background_color: '#F7EBD8',
+        background_color: '#2A265E',
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })

@@ -65,13 +65,12 @@ src/
   pages/pro.jsx        telas do profissional
   pages/shared.jsx     boas-vindas, conversas, conta
   styles.css           tokens da marca (cores, fontes) e estilos
-public/icon.svg        ícone provisório do app (trocar pelo ícone final)
+public/                ícones do app (gerados por scripts/make-icons.mjs a partir de marketing/logo)
 docs/identidade.html   apresentação da identidade visual
 ```
 
 ## Próximos passos sugeridos
 
-- Trocar `public/icon.svg` pelo ícone final e gerar PNGs 192/512 para Android.
 - Login e dados reais com um backend gratuito (ex.: Supabase, plano free), trocando `data/mock.js` e o `store.jsx`.
 - Cadastro do profissional (onboarding), fotos de trabalhos e avaliações após o serviço.
 - Landing page institucional.

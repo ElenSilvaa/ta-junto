@@ -18,8 +18,8 @@ self.addEventListener('push', event => {
   const title = d.title || 'TÁ JUNTO'
   event.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
-    icon: '/icon.svg',
-    badge: '/icon.svg',
+    icon: '/icon-192.png',
+    badge: '/badge-96.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
     data: { url: d.url || '/' }

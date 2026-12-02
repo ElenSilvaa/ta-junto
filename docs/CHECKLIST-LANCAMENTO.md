@@ -18,7 +18,7 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 1. ✅ **Termos de uso e Política de privacidade (LGPD)** — páginas prontas em `/termos` e `/privacidade`, com link no cadastro e na Conta. E-mail de contato: elensilvadesign@gmail.com. Vale revisão de um advogado quando crescer.
 2. ✅ **Excluir minha conta** — em Conta → Excluir minha conta: pede a senha de novo, apaga perfil, documento e avisos, cancela pedidos abertos e tira o nome das conversas.
 3. 🟠 **Avisos de pedido novo, orçamento, aceite e mensagem** — código pronto (push pelo Firebase + função no Netlify). **Falta configurar** a chave Web Push e a conta de serviço (passo a passo no README).
-4. **Ícone final do app** — trocar `public/icon.svg` e gerar os PNG de 192 e 512 px (Android e iPhone).
+4. ✅ **Ícone final do app** — símbolo do aperto de mão em `marketing/logo`; ícones do app gerados com `node scripts/make-icons.mjs`.
 5. **Tirar os perfis de exemplo** — antes disso, aprovar os primeiros prestadores reais (meta: 10 a 20 em Cajamar, em categorias diferentes).
 6. **Denunciar e bloquear** — botão para o cliente ou o prestador denunciar uma conversa ou perfil, e a denúncia aparecer no backoffice.
 7. **Teste fechado (beta)** — 5 prestadores e 5 clientes reais usando por 1 a 2 semanas, com um grupo de WhatsApp para coletar problemas.
