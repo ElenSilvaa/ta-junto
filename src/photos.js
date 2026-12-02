@@ -6,7 +6,7 @@ export const CLOUD_NAME = 'ck2jjogb'
 export const UPLOAD_PRESET = 'tajunto'
 export const PHOTO_PREFIX = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/`
 
-const MAX_BYTES = 12 * 1024 * 1024 // arquivo original aceito (antes de reduzir)
+const MAX_BYTES = 40 * 1024 * 1024 // arquivo original aceito (o app reduz antes de enviar)
 
 // Reduz a foto no próprio celular antes de enviar (mais rápido e economiza cota)
 async function shrink(file, max = 1600, quality = 0.85) {
@@ -26,7 +26,7 @@ export class PhotoError extends Error {}
 
 export async function uploadPhoto(file) {
   if (!file || !file.type.startsWith('image/')) throw new PhotoError('Escolha uma imagem (JPG, PNG ou WebP).')
-  if (file.size > MAX_BYTES) throw new PhotoError('Essa imagem é muito grande. Escolha uma de até 12 MB.')
+  if (file.size > MAX_BYTES) throw new PhotoError('Essa imagem é grande demais (mais de 40 MB). Escolha outra foto.')
   let blob
   try { blob = await shrink(file) } catch { throw new PhotoError('Não conseguimos abrir essa imagem. Tente uma foto em JPG ou PNG.') }
   const form = new FormData()
