@@ -1,26 +1,28 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Bell, Search as SearchIcon, Heart, MessageCircle, Clock, MapPin, ShieldCheck, Check, X } from 'lucide-react'
-import { CATEGORIES, PROS, ME_CLIENT } from '../data/mock'
+import { CATEGORIES } from '../data/mock'
+import { useMyRequests, useRequest, useQuotes, createRequest, acceptQuote, cancelRequest, sendMessage, convId } from '../data/live'
 import { useStore, proById, money, timeAgo } from '../store'
 import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, useAllPros, featuredFirst } from '../components/ui'
-import { useAuth } from '../auth'
+import { useAuth, errorText } from '../auth'
 
 const STATUS = {
   aberto: ['Aguardando orçamentos', 'coral'],
   orcado: ['Orçamento recebido', 'lima'],
-  fechado: ['Combinado', 'ok']
+  fechado: ['Combinado', 'ok'],
+  cancelado: ['Cancelado', 'indigo']
 }
 
 /* ---------------- Início ---------------- */
 export function ClientHome() {
   const nav = useNavigate()
-  const { state } = useStore()
   const [q, setQ] = useState('')
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
+  const myReqs = useMyRequests(user?.uid) || []
   const all = useAllPros()
   const near = featuredFirst([...all].sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0))).slice(0, 5)
-  const pending = state.requests.filter(r => r.mine && r.status === 'orcado').length
+  const pending = myReqs.filter(r => r.status === 'orcado').length
 
   return (
     <main className="screen">
@@ -42,7 +44,7 @@ export function ClientHome() {
       {pending > 0 && (
         <Link to="/pedidos" className="card" style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 16, background: 'var(--lima)' }}>
           <Icon name="PartyPopper" size={22} />
-          <span style={{ flex: 1, fontWeight: 700, color: 'var(--indigo)' }}>Você tem {pending} orçamento{pending > 1 ? 's' : ''} esperando resposta</span>
+          <span style={{ flex: 1, fontWeight: 700, color: 'var(--indigo)' }}>Você tem {pending} pedido{pending > 1 ? 's' : ''} com orçamento esperando sua resposta</span>
           <Icon name="ChevronRight" />
         </Link>
       )}
@@ -166,10 +168,11 @@ export function ProProfile() {
   const { id } = useParams()
   const nav = useNavigate()
   const { state, toggleFav } = useStore()
+  const { user } = useAuth()
   const pro = proById(id)
   if (!pro) return <main className="screen"><TopBar title="Profissional" /><Empty title="Profissional não encontrado" /></main>
   const fav = state.favorites.includes(pro.id)
-  const conv = state.conversations.find(c => c.proId === pro.id && c.clientName === ME_CLIENT.name)
+  const isMe = user?.uid === pro.id
 
   return (
     <main className="screen no-tabs">
@@ -225,11 +228,19 @@ export function ProProfile() {
         </div>
       </section>
 
-      <div className="sticky-cta btn-row">
-        <button className="btn soft" style={{ flex: '0 0 auto', width: 54, padding: 0 }} aria-label="Conversar" onClick={() => nav(conv ? `/conversas/${conv.id}` : `/conversas/novo?pro=${pro.id}`)}>
-          <MessageCircle size={20} />
-        </button>
-        <button className="btn primary" onClick={() => nav(`/pedir?pro=${pro.id}`)}>Pedir orçamento</button>
+      <div className="sticky-cta">
+        {!pro.real
+          ? <p className="form-msg" style={{ background: 'var(--indigo-soft)', color: 'var(--indigo)', margin: 0 }}>Este é um <b>perfil de exemplo</b> para mostrar como o app funciona. Faça um pedido aberto e os profissionais reais da categoria respondem.</p>
+          : isMe
+            ? <p className="form-msg ok" style={{ margin: 0 }}>É assim que os clientes veem o seu perfil.</p>
+            : <div className="btn-row">
+              <button className="btn soft" style={{ flex: '0 0 auto', width: 54, padding: 0 }} aria-label="Conversar"
+                onClick={() => nav(user ? `/conversas/${convId(user.uid, pro.id)}?pro=${pro.id}` : `/entrar?perfil=cliente&volta=${encodeURIComponent('/profissional/' + pro.id)}`)}>
+                <MessageCircle size={20} />
+              </button>
+              <button className="btn primary" onClick={() => nav(`/pedir?pro=${pro.id}`)}>Pedir orçamento</button>
+            </div>}
+        {!pro.real && <button className="btn primary" style={{ marginTop: 10 }} onClick={() => nav(`/pedir?cat=${pro.categoryIds[0]}`)}>Fazer pedido aberto em {catById(pro.categoryIds[0]).name}</button>}
       </div>
     </main>
   )
@@ -239,24 +250,28 @@ export function ProProfile() {
 export function QuoteRequest() {
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const { createRequest, sendQuote } = useStore()
-  const pro = proById(params.get('pro'))
+  const { user, profile } = useAuth()
+  const direct = proById(params.get('pro'))
+  const pro = direct?.real ? direct : null // perfis de exemplo não recebem pedidos
   const [form, setForm] = useState({
-    categoryId: params.get('cat') || pro?.categoryIds[0] || '',
-    title: '', description: '', when: 'Esta semana', bairro: ME_CLIENT.bairro
+    categoryId: params.get('cat') || pro?.categoryIds[0] || direct?.categoryIds[0] || '',
+    title: '', description: '', when: 'Esta semana', bairro: profile?.bairro || ''
   })
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
   const set = k => e => setForm({ ...form, [k]: e.target.value })
-  const ok = form.categoryId && form.title.trim().length >= 3
+  const ok = form.categoryId && form.title.trim().length >= 3 && form.bairro.trim()
 
-  const submit = e => {
+  const submit = async e => {
     e.preventDefault()
-    if (!ok) return
-    const r = createRequest({ ...form, title: form.title.trim(), description: form.description.trim(), proId: pro?.id || null })
-    // Demonstração: um profissional de exemplo responde sozinho alguns segundos depois,
-    // a menos que o pedido seja para o Rafael (o profissional da demo responde pelo painel).
-    const auto = pro && !pro.real && pro.id !== 'rafael' ? pro : (!pro ? PROS.find(p => p.categoryIds.includes(form.categoryId) && p.id !== 'rafael') : null)
-    if (auto) setTimeout(() => sendQuote(r.id, auto.id, auto.priceFrom + 20, 'Oi! Consigo atender no prazo que você pediu. Podemos combinar os detalhes por aqui.'), 6000)
-    nav(`/pedidos/${r.id}?novo=1`, { replace: true })
+    if (!ok || busy) return
+    setBusy(true); setErr('')
+    try {
+      const id = await createRequest({ uid: user.uid, clientName: profile?.name || user.displayName, data: { ...form, proId: pro?.id || null } })
+      nav(`/pedidos/${id}?novo=1`, { replace: true })
+    } catch (e2) {
+      setErr(errorText(e2)); setBusy(false)
+    }
   }
 
   return (
@@ -267,7 +282,7 @@ export function QuoteRequest() {
           <Avatar pro={pro} /><div className="info"><b>{pro.name}</b><div className="meta">{pro.headline}</div></div>
         </div>
       )}
-      {!pro && <p className="hint" style={{ marginBottom: 16 }}>Pedido aberto: todos os profissionais da categoria na sua região podem mandar orçamento.</p>}
+      {!pro && <p className="hint" style={{ marginBottom: 16 }}>Pedido aberto: todos os profissionais da categoria em Cajamar podem mandar orçamento.</p>}
       <form onSubmit={submit}>
         <div className="field">
           <label htmlFor="cat">Categoria</label>
@@ -294,11 +309,12 @@ export function QuoteRequest() {
         </div>
         <div className="field">
           <label htmlFor="bairro">Bairro</label>
-          <input id="bairro" value={form.bairro} onChange={set('bairro')} placeholder="Seu bairro em Cajamar" />
-          <span className="hint">O endereço completo só é compartilhado depois que você fechar com alguém.</span>
+          <input id="bairro" value={form.bairro} onChange={set('bairro')} placeholder="Seu bairro em Cajamar" required />
+          <span className="hint">O endereço completo você só passa pela conversa, depois de fechar com alguém.</span>
         </div>
+        {err && <p className="form-msg err" role="alert">{err}</p>}
         <div className="sticky-cta">
-          <button className="btn primary" disabled={!ok}>Enviar pedido</button>
+          <button className="btn primary" disabled={!ok || busy}>{busy ? 'Enviando…' : 'Enviar pedido'}</button>
         </div>
       </form>
     </main>
@@ -308,29 +324,39 @@ export function QuoteRequest() {
 /* ---------------- Meus pedidos ---------------- */
 export function Requests() {
   const nav = useNavigate()
-  const { state } = useStore()
-  const mine = state.requests.filter(r => r.mine).sort((a, b) => b.createdAt - a.createdAt)
+  const { user } = useAuth()
+  const mine = useMyRequests(user?.uid)
+  if (!user) {
+    return (
+      <main className="screen">
+        <TopBar title="Meus pedidos" back={false} />
+        <Empty icon="ClipboardList" title="Seus pedidos ficam aqui" text="Entre na sua conta para pedir orçamentos e acompanhar as respostas."
+          action={<button className="btn primary sm" onClick={() => nav('/entrar?perfil=cliente&volta=/pedidos')}>Entrar ou criar conta</button>} />
+      </main>
+    )
+  }
   return (
     <main className="screen">
       <TopBar title="Meus pedidos" back={false} right={<button className="btn primary sm" onClick={() => nav('/pedir')}>Novo</button>} />
-      {mine.length === 0
-        ? <Empty icon="ClipboardList" title="Nenhum pedido ainda" text="Peça um orçamento e acompanhe tudo por aqui." action={<button className="btn primary sm" onClick={() => nav('/pedir')}>Fazer pedido</button>} />
-        : <div className="stack">{mine.map(r => <RequestCard key={r.id} r={r} onClick={() => nav(`/pedidos/${r.id}`)} />)}</div>}
+      {mine === null ? <div className="spinner" style={{ margin: '40px auto' }} />
+        : mine.length === 0
+          ? <Empty icon="ClipboardList" title="Nenhum pedido ainda" text="Peça um orçamento e acompanhe tudo por aqui." action={<button className="btn primary sm" onClick={() => nav('/pedir')}>Fazer pedido</button>} />
+          : <div className="stack">{mine.map(r => <RequestCard key={r.id} r={r} onClick={() => nav(`/pedidos/${r.id}`)} />)}</div>}
     </main>
   )
 }
 
 function RequestCard({ r, onClick }) {
   const cat = catById(r.categoryId)
-  const [label, tone] = STATUS[r.status]
+  const [label, tone] = STATUS[r.status] || STATUS.aberto
   return (
     <button className="card" onClick={onClick} style={{ border: 0, textAlign: 'left', width: '100%', display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-        <span className="meta"><Icon name={cat.icon} size={14} /> {cat.name} · {timeAgo(r.createdAt)}</span>
+        <span className="meta"><Icon name={cat?.icon} size={14} /> {cat?.name} · {timeAgo(r.createdAt)}</span>
         <span className={`badge ${tone}`}>{label}</span>
       </div>
       <h3>{r.title}</h3>
-      <span className="meta">{r.quotes.length} orçamento{r.quotes.length === 1 ? '' : 's'} · {r.when}</span>
+      <span className="meta">{r.quoteCount || 0} orçamento{r.quoteCount === 1 ? '' : 's'} · {r.when}</span>
     </button>
   )
 }
@@ -339,36 +365,42 @@ export function RequestDetail() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const nav = useNavigate()
-  const { state, acceptQuote, sendMessage } = useStore()
+  const { user, profile } = useAuth()
   const [toast, setToast] = useToast()
-  const r = state.requests.find(x => x.id === id)
-  if (!r) return <main className="screen"><TopBar title="Pedido" /><Empty title="Pedido não encontrado" /></main>
-  const cat = catById(r.categoryId)
-  const [label, tone] = STATUS[r.status]
+  const [busy, setBusy] = useState(false)
+  const r = useRequest(id)
+  const quotes = useQuotes(id, !!r && r.clientId === user?.uid)
 
-  const talk = pro => {
-    const c = state.conversations.find(c => c.proId === pro.id && c.clientName === ME_CLIENT.name)
-    nav(c ? `/conversas/${c.id}` : `/conversas/novo?pro=${pro.id}`)
+  if (r === undefined) return <main className="screen no-tabs"><TopBar title="Pedido" /><div className="spinner" style={{ margin: '40px auto' }} /></main>
+  if (!r || r.clientId !== user?.uid) return <main className="screen no-tabs"><TopBar title="Pedido" /><Empty title="Pedido não encontrado" /></main>
+  const cat = catById(r.categoryId)
+  const [label, tone] = STATUS[r.status] || STATUS.aberto
+  const proOf = q => proById(q.proId) || { name: q.proName, initials: (q.proName || '?')[0], color: 'var(--indigo)', reviews: 0 }
+  const open = r.status === 'aberto' || r.status === 'orcado'
+
+  const talk = q => nav(`/conversas/${convId(user.uid, q.proId)}?pro=${q.proId}`)
+  const accept = async q => {
+    setBusy(true)
+    try {
+      await acceptQuote(r.id, q.proId)
+      await sendMessage({ conv: null, clientId: user.uid, clientName: profile?.name || user.displayName, proId: q.proId, proName: q.proName,
+        text: `Fechado! Aceitei seu orçamento de ${money(q.value)} para "${r.title}". Vamos combinar endereço e horário por aqui?` }).catch(() => {})
+      setToast(`Combinado com ${(q.proName || '').split(' ')[0]}!`)
+    } catch (e) { setToast(errorText(e)) } finally { setBusy(false) }
   }
-  const accept = q => {
-    acceptQuote(r.id, q.id)
-    const pro = proById(q.proId)
-    const c = state.conversations.find(c => c.proId === pro.id && c.clientName === ME_CLIENT.name)
-    sendMessage({ convId: c?.id, proId: pro.id, clientName: ME_CLIENT.name, from: 'cliente', text: `Fechado! Aceitei seu orçamento de ${money(q.value)} para "${r.title}".` })
-    setToast(`Combinado com ${pro.name.split(' ')[0]}!`)
-  }
+  const cancel = async () => { setBusy(true); try { await cancelRequest(r.id); setToast('Pedido cancelado') } catch (e) { setToast(errorText(e)) } finally { setBusy(false) } }
 
   return (
     <main className="screen no-tabs">
       <TopBar title="Pedido" />
       {params.get('novo') && r.status === 'aberto' && (
         <div className="card" style={{ background: 'var(--lima)', color: 'var(--indigo)', display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14 }}>
-          <Check size={22} /><b>Pedido enviado! Avisamos os profissionais.</b>
+          <Check size={22} /><b>Pedido enviado! Os profissionais da categoria já podem ver.</b>
         </div>
       )}
       <div className="card" style={{ display: 'grid', gap: 8 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-          <span className="meta"><Icon name={cat.icon} size={14} /> {cat.name}</span>
+          <span className="meta"><Icon name={cat?.icon} size={14} /> {cat?.name}</span>
           <span className={`badge ${tone}`}>{label}</span>
         </div>
         <h2>{r.title}</h2>
@@ -378,25 +410,26 @@ export function RequestDetail() {
 
       <section className="section">
         <h2 style={{ marginBottom: 10 }}>Orçamentos</h2>
-        {r.quotes.length === 0 && <Empty icon="Hourglass" title="Esperando respostas" text="Os profissionais costumam responder em menos de 1 hora. Avisamos quando chegar." />}
+        {quotes === null && <div className="spinner" style={{ margin: '20px auto' }} />}
+        {quotes?.length === 0 && open && <Empty icon="Hourglass" title="Esperando respostas" text="Assim que um profissional mandar orçamento, ele aparece aqui na hora." />}
         <div className="stack">
-          {r.quotes.map(q => {
-            const pro = proById(q.proId)
-            const accepted = r.acceptedQuote === q.id
+          {(quotes || []).map(q => {
+            const pro = proOf(q)
+            const accepted = r.acceptedProId === q.proId
             return (
               <div className="card" key={q.id} style={{ display: 'grid', gap: 10, boxShadow: accepted ? '0 0 0 2px var(--ok)' : undefined }}>
                 <div className="pro-card">
                   <Avatar pro={pro} />
-                  <div className="info"><b>{pro.name}</b><div className="meta"><Rating value={pro.rating} count={pro.reviews} /><span>{timeAgo(q.createdAt)}</span></div></div>
+                  <div className="info"><b>{q.proName}</b><div className="meta">{pro.reviews > 0 ? <Rating value={pro.rating} count={pro.reviews} /> : <span>Novo na TÁ JUNTO</span>}<span>{timeAgo(q.createdAt)}</span></div></div>
                   <span className="price" style={{ fontSize: 20 }}>{money(q.value)}</span>
                 </div>
-                <p style={{ fontSize: 15 }}>{q.message}</p>
+                {q.message && <p style={{ fontSize: 15 }}>{q.message}</p>}
                 {accepted
-                  ? <span className="badge ok" style={{ justifySelf: 'start' }}><Check size={13} /> Você fechou com {pro.name.split(' ')[0]}</span>
-                  : r.status !== 'fechado' && (
+                  ? <div className="btn-row"><span className="badge ok" style={{ alignSelf: 'center' }}><Check size={13} /> Você fechou com {(q.proName || '').split(' ')[0]}</span><button className="btn soft sm" onClick={() => talk(q)}>Conversar</button></div>
+                  : open && (
                     <div className="btn-row">
-                      <button className="btn soft sm" onClick={() => talk(pro)}>Conversar</button>
-                      <button className="btn primary sm" onClick={() => accept(q)}>Aceitar</button>
+                      <button className="btn soft sm" onClick={() => talk(q)}>Conversar</button>
+                      <button className="btn primary sm" disabled={busy} onClick={() => accept(q)}>Aceitar</button>
                     </div>
                   )}
               </div>
@@ -404,6 +437,7 @@ export function RequestDetail() {
           })}
         </div>
       </section>
+      {open && <button className="link" style={{ display: 'block', margin: '24px auto 0', color: 'var(--muted)' }} disabled={busy} onClick={cancel}>Cancelar pedido</button>}
       {toast}
     </main>
   )

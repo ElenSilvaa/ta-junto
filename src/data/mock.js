@@ -1,5 +1,5 @@
-// Dados de exemplo (fictícios) usados enquanto não há backend.
-// Para ligar num banco de verdade depois, basta trocar a origem destes dados no store.
+// Categorias do app e perfis de EXEMPLO (fictícios) que aparecem na vitrine
+// enquanto há poucos prestadores reais. Para tirar os exemplos, deixe PROS = [].
 
 export const CATEGORIES = [
   { id: 'eletrica', name: 'Elétrica', icon: 'Zap' },
@@ -130,52 +130,5 @@ export const PROS = [
       { name: 'Declaração de IR', price: 180 }
     ],
     reviewsList: [{ author: 'Gustavo F.', rating: 5, text: 'Resolveu meu MEI em um dia.' }]
-  }
-]
-
-// O profissional "logado" na demonstração do lado profissional
-export const ME_PRO = 'rafael'
-export const ME_CLIENT = { name: 'Marina Alves', initials: 'MA', bairro: 'Jordanésia' }
-
-const minsAgo = m => Date.now() - m * 60000
-
-// Pedidos já existentes: alguns da Marina (cliente da demo), outros de clientes que viram oportunidades para o Rafael
-export const SEED_REQUESTS = [
-  {
-    id: 'r1', mine: true, clientName: 'Marina Alves', categoryId: 'limpeza', proId: 'juliana',
-    title: 'Faxina completa no apartamento', description: 'Apartamento de 2 quartos, incluir janelas.',
-    when: 'Sábado de manhã', bairro: 'Jordanésia', createdAt: minsAgo(60 * 26), status: 'orcado',
-    quotes: [{ id: 'q1', proId: 'juliana', value: 180, message: 'Consigo sábado às 8h, levo os produtos.', createdAt: minsAgo(60 * 25) }]
-  },
-  {
-    id: 'o1', mine: false, clientName: 'Pedro H.', categoryId: 'eletrica', proId: null,
-    title: 'Troca de chuveiro', description: 'Chuveiro queimou, já comprei um novo de 220V.',
-    when: 'Hoje à tarde', bairro: 'Jardim Bela Vista', createdAt: minsAgo(12), status: 'aberto', quotes: []
-  },
-  {
-    id: 'o2', mine: false, clientName: 'Sônia R.', categoryId: 'eletrica', proId: null,
-    title: 'Instalar 4 tomadas na cozinha', description: 'Cozinha reformada, fiação já passada.',
-    when: 'Esta semana, flexível', bairro: 'Polvilho', createdAt: minsAgo(95), status: 'aberto', quotes: []
-  },
-  {
-    id: 'o3', mine: false, clientName: 'Loja Bom Preço', categoryId: 'eletrica', proId: 'rafael',
-    title: 'Revisão do quadro de energia', description: 'Disjuntor desarmando quando liga o ar-condicionado.',
-    when: 'Amanhã', bairro: 'Centro', createdAt: minsAgo(240), status: 'aberto', quotes: []
-  }
-]
-
-export const SEED_CONVERSATIONS = [
-  {
-    id: 'c1', proId: 'juliana', clientName: 'Marina Alves',
-    messages: [
-      { from: 'cliente', text: 'Oi Juliana! Você leva escada para limpar as janelas?', at: minsAgo(60 * 25) },
-      { from: 'profissional', text: 'Oi Marina! Levo sim, sem custo extra 😊', at: minsAgo(60 * 24) }
-    ]
-  },
-  {
-    id: 'c2', proId: 'rafael', clientName: 'Loja Bom Preço',
-    messages: [
-      { from: 'cliente', text: 'Bom dia, consegue passar amanhã cedo?', at: minsAgo(230) }
-    ]
   }
 ]

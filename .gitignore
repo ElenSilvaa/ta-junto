@@ -3,3 +3,8 @@ dist
 dev-dist
 .DS_Store
 *.local
+
+# Firebase emulador
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

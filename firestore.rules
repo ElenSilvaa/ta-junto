@@ -4,41 +4,41 @@ rules_version = '2';
 // Cole este arquivo em: Firebase → Firestore Database → Regras → Publicar.
 //
 // Quem é da equipe: quem tiver um documento em admins/{uid} (criado à mão no console).
+// Limite do plano Free: 3 orçamentos por mês (o mesmo número de src/config/plans.js).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function uid() { return request.auth.uid; }
+    function isOwner(id) { return signedIn() && uid() == id; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(uid())); }
     function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function proPath(id) { return /databases/$(database)/documents/pros/$(id); }
+    function isApprovedPro() { return signedIn() && exists(proPath(uid())) && get(proPath(uid())).data.status == 'aprovado'; }
+    // Mês atual no formato AAAAMM (o app usa a mesma conta, em UTC)
+    function nowYm() { return request.time.year() * 100 + request.time.month(); }
 
-    // Equipe: cada um só consegue ler o próprio documento (para o app saber se é admin).
-    // Ninguém cria ou altera pelo app: isso é feito no console do Firebase.
-    match /admins/{uid} {
-      allow read: if isOwner(uid);
+    // ---------- Equipe ----------
+    match /admins/{id} {
+      allow read: if isOwner(id);
       allow write: if false;
     }
 
-    // Perfil de quem usa o app (cliente ou prestador)
-    match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid)
-        && request.resource.data.role in ['cliente', 'profissional']
-        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
-      allow update: if (isOwner(uid)
+    // ---------- Perfil de quem usa o app ----------
+    match /users/{id} {
+      allow read: if isOwner(id) || isAdmin();
+      allow create, update: if (isOwner(id)
           && request.resource.data.role in ['cliente', 'profissional']
           && request.resource.data.name is string && request.resource.data.name.size() <= 80)
         || isAdmin();
       allow delete: if isAdmin();
     }
 
-    // Cadastro público do prestador
-    match /pros/{uid} {
-      // Vitrine: qualquer pessoa vê prestadores aprovados; o dono e a equipe veem sempre
-      allow read: if resource.data.status == 'aprovado' || isOwner(uid) || isAdmin();
+    // ---------- Cadastro público do prestador ----------
+    match /pros/{id} {
+      allow read: if resource.data.status == 'aprovado' || isOwner(id) || isAdmin();
 
-      // Primeiro envio: sempre entra em análise, no Free, sem selos
-      allow create: if isOwner(uid)
+      allow create: if isOwner(id)
         && request.resource.data.status == 'pendente'
         && request.resource.data.plan == 'free'
         && request.resource.data.badges.size() == 0
@@ -46,24 +46,141 @@ service cloud.firestore {
         && request.resource.data.categoryIds is list && request.resource.data.categoryIds.size() <= 3
         && request.resource.data.services is list && request.resource.data.services.size() <= 10;
 
+      // O contador de orçamentos do mês só pode subir de 1 em 1 (ou começar em 1 num mês novo)
+      function quotaCounterOk() {
+        let o = resource.data.get('quotesMonth', {'ym': 0, 'count': 0});
+        let n = request.resource.data.get('quotesMonth', o);
+        return n == o
+          || (n.ym == nowYm() && ((o.ym == nowYm() && n.count == o.count + 1) || (o.ym != nowYm() && n.count == 1)));
+      }
+
       // O prestador edita os próprios dados, mas não mexe em status, plano, selos nem notas da equipe.
       // Exceção: depois de "pedir ajustes", ele pode reenviar (rejeitado -> pendente).
-      allow update: if isAdmin() || (isOwner(uid)
+      allow update: if isAdmin() || (isOwner(id)
         && onlyChanges(['name', 'whatsapp', 'bairro', 'city', 'radiusKm', 'categoryIds', 'headline', 'bio',
-                        'services', 'planRequested', 'quotesMonth', 'updatedAt', 'status', 'reviewNote'])
+                        'services', 'planRequested', 'quotesMonth', 'available', 'updatedAt', 'status', 'reviewNote'])
         && (request.resource.data.status == resource.data.status
             || (resource.data.status == 'rejeitado' && request.resource.data.status == 'pendente'))
-        && (request.resource.data.planRequested == null || request.resource.data.planRequested in ['free', 'pro', 'premium'])
+        && (request.resource.data.get('planRequested', null) == null || request.resource.data.planRequested in ['free', 'pro', 'premium'])
         && request.resource.data.categoryIds.size() <= 3
-        && request.resource.data.services.size() <= 10);
+        && request.resource.data.services.size() <= 10
+        && quotaCounterOk());
 
       allow delete: if isAdmin();
     }
 
-    // Documento do prestador (CPF/CNPJ): só o dono e a equipe leem
-    match /prosPrivate/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow write: if isOwner(uid) || isAdmin();
+    // Documento do prestador (CPF/CNPJ): só o dono e a equipe
+    match /prosPrivate/{id} {
+      allow read, write: if isOwner(id) || isAdmin();
+    }
+
+    // ---------- Pedidos de orçamento ----------
+    match /requests/{rid} {
+      function quotePath(p) { return /databases/$(database)/documents/requests/$(rid)/quotes/$(p); }
+
+      // Cliente vê os dele; prestador aprovado vê os abertos, os diretos para ele e os que fechou
+      allow read: if isAdmin() || (signedIn() && (
+        resource.data.clientId == uid()
+        || (isApprovedPro() && (resource.data.proId == null || resource.data.proId == uid() || resource.data.acceptedProId == uid()))));
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['clientId', 'clientName', 'categoryId', 'proId', 'title', 'description',
+                                                 'when', 'bairro', 'city', 'status', 'quoteCount', 'acceptedProId', 'createdAt', 'updatedAt'])
+        && request.resource.data.clientId == uid()
+        && request.resource.data.status == 'aberto'
+        && request.resource.data.quoteCount == 0
+        && request.resource.data.acceptedProId == null
+        && request.resource.data.title is string && request.resource.data.title.size() >= 3 && request.resource.data.title.size() <= 80
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.categoryId is string
+        && (request.resource.data.proId == null || (request.resource.data.proId is string && request.resource.data.proId != uid()));
+
+      allow update: if isAdmin()
+        // Cliente aceita um orçamento que existe, ou cancela o pedido
+        || (signedIn() && resource.data.clientId == uid()
+            && resource.data.status in ['aberto', 'orcado']
+            && onlyChanges(['status', 'acceptedProId', 'updatedAt'])
+            && ((request.resource.data.status == 'fechado'
+                 && request.resource.data.acceptedProId is string
+                 && exists(quotePath(request.resource.data.acceptedProId)))
+                || (request.resource.data.status == 'cancelado' && request.resource.data.acceptedProId == null)))
+        // Prestador conta o próprio orçamento novo (na mesma gravação em que cria o orçamento)
+        || (isApprovedPro()
+            && (resource.data.proId == null || resource.data.proId == uid())
+            && resource.data.status in ['aberto', 'orcado']
+            && onlyChanges(['status', 'quoteCount', 'updatedAt'])
+            && request.resource.data.quoteCount == resource.data.quoteCount + 1
+            && (request.resource.data.status == resource.data.status
+                || (resource.data.status == 'aberto' && request.resource.data.status == 'orcado'))
+            && !exists(quotePath(uid())) && existsAfter(quotePath(uid())));
+
+      allow delete: if isAdmin();
+
+      // Orçamentos: um por prestador (o id do documento é o uid do prestador)
+      match /quotes/{proId} {
+        function req() { return get(/databases/$(database)/documents/requests/$(rid)).data; }
+        function reqAfter() { return getAfter(/databases/$(database)/documents/requests/$(rid)).data; }
+        function me() { return get(proPath(uid())).data; }
+        function meAfter() { return getAfter(proPath(uid())).data; }
+        function validQuote() {
+          return request.resource.data.proId == uid()
+            && request.resource.data.value is number && request.resource.data.value > 0 && request.resource.data.value <= 1000000
+            && request.resource.data.message is string && request.resource.data.message.size() <= 400
+            && request.resource.data.proName is string && request.resource.data.proName.size() <= 80;
+        }
+
+        allow read: if signedIn() && (proId == uid() || req().clientId == uid() || isAdmin());
+
+        allow create: if isOwner(proId) && isApprovedPro() && validQuote()
+          && req().status in ['aberto', 'orcado']
+          && (req().proId == null || req().proId == uid())
+          && req().clientId != uid()
+          && reqAfter().quoteCount == req().quoteCount + 1
+          // Plano Free: no máximo 3 orçamentos novos no mês, contados na mesma gravação
+          && (me().plan != 'free'
+              || (meAfter().quotesMonth.ym == nowYm()
+                  && meAfter().quotesMonth.count <= 3
+                  && meAfter().quotesMonth != me().get('quotesMonth', null)));
+
+        allow update: if isOwner(proId) && isApprovedPro() && validQuote()
+          && onlyChanges(['value', 'message', 'proName', 'updatedAt'])
+          && req().status in ['aberto', 'orcado'];
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ---------- Conversas ----------
+    // id = "clienteUid_prestadorUid"
+    match /conversations/{cid} {
+      allow read: if signedIn() && (uid() in resource.data.members || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.members == [request.resource.data.clientId, request.resource.data.proId]
+        && cid == request.resource.data.clientId + '_' + request.resource.data.proId
+        && uid() in request.resource.data.members
+        && request.resource.data.clientId != request.resource.data.proId
+        && exists(proPath(request.resource.data.proId))
+        && request.resource.data.lastFrom == uid();
+
+      allow update: if signedIn() && uid() in resource.data.members
+        && request.resource.data.members == resource.data.members
+        && onlyChanges(['lastText', 'lastAt', 'lastFrom', 'readBy', 'clientName', 'proName'])
+        && (request.resource.data.lastFrom == resource.data.lastFrom || request.resource.data.lastFrom == uid());
+
+      allow delete: if isAdmin();
+
+      match /messages/{mid} {
+        allow read: if signedIn()
+          && uid() in get(/databases/$(database)/documents/conversations/$(cid)).data.members;
+        allow create: if signedIn()
+          && uid() in getAfter(/databases/$(database)/documents/conversations/$(cid)).data.members
+          && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+          && request.resource.data.from == uid()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000;
+        allow update, delete: if false;
+      }
     }
 
     // Todo o resto fica fechado

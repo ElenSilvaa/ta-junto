@@ -5,13 +5,11 @@ import {
   PartyPopper, ChevronRight, SearchX, Hourglass, Inbox, Radar, CheckCircle2, Circle, Hand, Check
 } from 'lucide-react'
 import { ChevronLeft, Star, MapPin, BadgeCheck, Award, Home, Search, ClipboardList, MessageCircle, User, LayoutDashboard, Briefcase } from 'lucide-react'
-import { CATEGORIES, PROS, ME_PRO, ME_CLIENT } from '../data/mock'
+import { CATEGORIES, PROS } from '../data/mock'
+import { useConversations, isUnreadConv } from '../data/live'
 import { useAuth } from '../auth'
 
-// Conversas visíveis no papel atual: o cliente vê as dele; o profissional vê as do Rafael (perfil da demo)
-export const myConversations = (state, proId = ME_PRO) =>
-  state.conversations.filter(c => state.role === 'profissional' ? c.proId === proId : c.clientName === ME_CLIENT.name)
-import { useStore, isUnread } from '../store'
+import { useStore } from '../store'
 
 export function Logo({ size = 22, light = false }) {
   return (
@@ -84,7 +82,7 @@ export function ProCard({ pro, onClick }) {
 // Todos os prestadores para a vitrine: reais aprovados + exemplos, Premium primeiro
 export function useAllPros() {
   const { realPros } = useAuth()
-  return [...realPros, ...PROS]
+  return [...realPros.filter(p => p.available !== 'Pausado'), ...PROS]
 }
 export const featuredFirst = list => [...list].sort((a, b) => (b.plan === 'premium') - (a.plan === 'premium'))
 
@@ -115,8 +113,9 @@ export function useToast() {
 export function TabBar() {
   const { state } = useStore()
   const pro = state.role === 'profissional'
-  const { pro: realPro } = useAuth()
-  const unread = myConversations(state, realPro?.id).some(c => isUnread(c, state.role))
+  const { user } = useAuth()
+  const convs = useConversations(user?.uid) || []
+  const unread = convs.some(c => isUnreadConv(c, user.uid))
   const tabs = pro
     ? [['/painel', 'Painel', LayoutDashboard], ['/conversas', 'Conversas', MessageCircle], ['/meu-perfil', 'Meu perfil', Briefcase], ['/conta', 'Conta', User]]
     : [['/inicio', 'Início', Home], ['/buscar', 'Buscar', Search], ['/pedidos', 'Pedidos', ClipboardList], ['/conversas', 'Conversas', MessageCircle], ['/conta', 'Conta', User]]

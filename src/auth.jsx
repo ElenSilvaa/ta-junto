@@ -29,7 +29,7 @@ export function toCard(id, p) {
     services: p.services || [], bairro: p.bairro || '', radiusKm: p.radiusKm || 10,
     rating: p.rating || 0, reviews: p.reviews || 0, reviewsList: [],
     distanceKm: null, priceFrom: prices.length ? Math.min(...prices) : 0,
-    responseTime: 'Novo na TÁ JUNTO', available: 'Hoje',
+    responseTime: 'Novo na TÁ JUNTO', available: p.available === false ? 'Pausado' : 'Hoje',
     verified: (p.badges || []).includes('verificado'),
     top: (p.badges || []).includes('top'),
     plan: p.plan || 'free', status: p.status, whatsapp: p.whatsapp || ''
@@ -57,6 +57,8 @@ export function AuthProvider({ children }) {
   const [pro, setPro] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [realPros, setRealPros] = useState([])
+  // Para qual usuário já lemos o perfil e o cadastro de prestador (evita decidir antes da hora)
+  const [loadedFor, setLoadedFor] = useState({ profile: null, pro: null, admin: null })
 
   useEffect(() => onAuthStateChanged(auth, u => {
     setUser(u)
@@ -66,12 +68,13 @@ export function AuthProvider({ children }) {
   // Perfil e cadastro de prestador do usuário logado, em tempo real
   useEffect(() => {
     if (!user) return
-    setProfile(undefined); setPro(undefined)
+    const uid = user.uid
+    const done = k => setLoadedFor(l => (l[k] === uid ? l : { ...l, [k]: uid }))
     const offs = [
-      onSnapshot(doc(db, 'users', user.uid), s => setProfile(s.exists() ? s.data() : null), () => setProfile(null)),
-      onSnapshot(doc(db, 'pros', user.uid), s => setPro(s.exists() ? { id: s.id, ...s.data() } : null), () => setPro(null))
+      onSnapshot(doc(db, 'users', uid), s => { setProfile(s.exists() ? s.data() : null); done('profile') }, () => { setProfile(null); done('profile') }),
+      onSnapshot(doc(db, 'pros', uid), s => { setPro(s.exists() ? { id: s.id, ...s.data() } : null); done('pro') }, () => { setPro(null); done('pro') })
     ]
-    getDoc(doc(db, 'admins', user.uid)).then(s => setIsAdmin(s.exists())).catch(() => setIsAdmin(false))
+    getDoc(doc(db, 'admins', uid)).then(s => setIsAdmin(s.exists())).catch(() => setIsAdmin(false)).finally(() => done('admin'))
     return () => offs.forEach(f => f())
   }, [user])
 
@@ -89,7 +92,8 @@ export function AuthProvider({ children }) {
   const api = useMemo(() => ({
     user, profile, pro, isAdmin, realPros,
     // carregando enquanto não sabemos quem é o usuário ou ainda não lemos o perfil dele
-    loading: user === undefined || (!!user && (profile === undefined || pro === undefined)),
+    adminChecked: !!user && loadedFor.admin === user.uid,
+    loading: user === undefined || (!!user && (loadedFor.profile !== user.uid || loadedFor.pro !== user.uid)),
 
     signUp: async ({ name, email, password }) => {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password)
@@ -114,7 +118,7 @@ export function AuthProvider({ children }) {
     }),
     // Edições do próprio prestador (as regras impedem mudar status, plano e selos)
     updatePro: data => updateDoc(doc(db, 'pros', auth.currentUser.uid), { ...data, updatedAt: serverTimestamp() })
-  }), [user, profile, pro, isAdmin, realPros])
+  }), [user, profile, pro, isAdmin, realPros, loadedFor])
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }

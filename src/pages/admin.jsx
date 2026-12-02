@@ -24,7 +24,7 @@ const TABS = [
 
 export function Admin() {
   const nav = useNavigate()
-  const { user, isAdmin, loading, logout } = useAuth()
+  const { user, isAdmin, adminChecked, loading, logout } = useAuth()
   const [pros, setPros] = useState([])
   const [clients, setClients] = useState([])
   const [tab, setTab] = useState('pendente')
@@ -52,7 +52,7 @@ export function Admin() {
 
   const mrr = pros.filter(p => p.status === 'aprovado').reduce((s, p) => s + planById(p.plan).price, 0)
 
-  if (loading) return <div className="admin"><p style={{ padding: 40 }}>Carregando…</p></div>
+  if (loading || (user && !adminChecked)) return <div className="admin" style={{ display: 'grid', placeItems: 'center' }}><div className="spinner" aria-label="Carregando" /></div>
   if (!user || !isAdmin) {
     return (
       <div className="admin" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', textAlign: 'center', padding: 24 }}>
