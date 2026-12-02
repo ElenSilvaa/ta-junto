@@ -4,12 +4,13 @@ import {
   Zap, Droplet, Sparkles, Scissors, BookOpen, Leaf, Camera, PenTool, Wrench, Calculator, LayoutGrid,
   PartyPopper, ChevronRight, SearchX, Hourglass, Inbox, Radar, CheckCircle2, Circle, Hand, Check
 } from 'lucide-react'
-import { ChevronLeft, Star, MapPin, BadgeCheck, Home, Search, ClipboardList, MessageCircle, User, LayoutDashboard, Briefcase } from 'lucide-react'
-import { CATEGORIES, ME_PRO, ME_CLIENT } from '../data/mock'
+import { ChevronLeft, Star, MapPin, BadgeCheck, Award, Home, Search, ClipboardList, MessageCircle, User, LayoutDashboard, Briefcase } from 'lucide-react'
+import { CATEGORIES, PROS, ME_PRO, ME_CLIENT } from '../data/mock'
+import { useAuth } from '../auth'
 
 // Conversas visíveis no papel atual: o cliente vê as dele; o profissional vê as do Rafael (perfil da demo)
-export const myConversations = state =>
-  state.conversations.filter(c => state.role === 'profissional' ? c.proId === ME_PRO : c.clientName === ME_CLIENT.name)
+export const myConversations = (state, proId = ME_PRO) =>
+  state.conversations.filter(c => state.role === 'profissional' ? c.proId === proId : c.clientName === ME_CLIENT.name)
 import { useStore, isUnread } from '../store'
 
 export function Logo({ size = 22, light = false }) {
@@ -59,21 +60,33 @@ export function Rating({ value, count }) {
 }
 
 export function ProCard({ pro, onClick }) {
+  const featured = pro.plan === 'premium'
   return (
-    <button className="card pro-card" onClick={onClick} style={{ border: 0, textAlign: 'left', width: '100%' }}>
+    <button className={`card pro-card${featured ? ' featured' : ''}`} onClick={onClick} style={{ border: 0, textAlign: 'left', width: '100%' }}>
       <Avatar pro={pro} />
       <div className="info">
         <b>{pro.name} {pro.verified && <BadgeCheck size={15} color="#302B78" aria-label="Verificado" style={{ verticalAlign: '-2px' }} />}</b>
         <div className="meta" style={{ marginBottom: 2 }}>{pro.headline}</div>
         <div className="meta">
-          <Rating value={pro.rating} count={pro.reviews} />
-          <span><MapPin size={13} aria-hidden="true" /> {pro.distanceKm.toString().replace('.', ',')} km</span>
+          {pro.reviews > 0 ? <Rating value={pro.rating} count={pro.reviews} /> : <span className="badge lima">Novo</span>}
+          {pro.distanceKm != null
+            ? <span><MapPin size={13} aria-hidden="true" /> {pro.distanceKm.toString().replace('.', ',')} km</span>
+            : <span><MapPin size={13} aria-hidden="true" /> {pro.bairro}</span>}
+          {pro.top && <span className="badge coral"><Award size={12} /> Top</span>}
         </div>
       </div>
-      <span className={`badge ${pro.available === 'Hoje' ? 'lima' : 'indigo'}`}>{pro.available}</span>
+      {featured ? <span className="badge coral">Destaque</span>
+        : <span className={`badge ${pro.available === 'Hoje' ? 'lima' : 'indigo'}`}>{pro.available}</span>}
     </button>
   )
 }
+
+// Todos os prestadores para a vitrine: reais aprovados + exemplos, Premium primeiro
+export function useAllPros() {
+  const { realPros } = useAuth()
+  return [...realPros, ...PROS]
+}
+export const featuredFirst = list => [...list].sort((a, b) => (b.plan === 'premium') - (a.plan === 'premium'))
 
 export function Empty({ icon = 'Inbox', title, text, action }) {
   return (
@@ -102,7 +115,8 @@ export function useToast() {
 export function TabBar() {
   const { state } = useStore()
   const pro = state.role === 'profissional'
-  const unread = myConversations(state).some(c => isUnread(c, state.role))
+  const { pro: realPro } = useAuth()
+  const unread = myConversations(state, realPro?.id).some(c => isUnread(c, state.role))
   const tabs = pro
     ? [['/painel', 'Painel', LayoutDashboard], ['/conversas', 'Conversas', MessageCircle], ['/meu-perfil', 'Meu perfil', Briefcase], ['/conta', 'Conta', User]]
     : [['/inicio', 'Início', Home], ['/buscar', 'Buscar', Search], ['/pedidos', 'Pedidos', ClipboardList], ['/conversas', 'Conversas', MessageCircle], ['/conta', 'Conta', User]]

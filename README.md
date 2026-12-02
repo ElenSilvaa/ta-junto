@@ -29,6 +29,16 @@ Abra http://localhost:5173. Para ver como celular, use o modo de dispositivo do 
 
 **Demonstração ponta a ponta**: em *Conta → Usar como profissional* você troca de lado. Um pedido feito como cliente para o Rafael (ou aberto em Elétrica/Técnicos) aparece no painel dele; o orçamento que ele manda aparece para o cliente aceitar. Pedidos para outros profissionais recebem uma resposta automática de exemplo após alguns segundos. *Conta → Restaurar dados de exemplo* zera tudo.
 
+## Contas, planos e backoffice (Firebase)
+
+Login (e-mail/senha e Google), cadastro de cliente, cadastro de prestador em 5 etapas e backoffice usam o Firebase (projeto `app-ta-junto`, plano grátis Spark).
+
+- **Regras de segurança**: o arquivo `firestore.rules` precisa ser colado em *Firebase → Firestore Database → Regras* e publicado. Sem isso, nada é gravado.
+- **Quem é da equipe**: crie no Firestore a coleção `admins` com um documento cujo ID é o UID da sua conta (veja em *Authentication → Usuários*). O conteúdo pode ser `{ nome: "..." }`. Depois disso, `/admin` abre o backoffice.
+- **Backoffice** (`/admin`): aprovar, pedir ajustes, suspender, dar os selos *Verificado* e *Top Prestador* e ativar o plano depois de confirmar o Pix.
+- **Planos**: preços e regras ficam em `src/config/plans.js`. O pagamento ainda é manual (Pix), ativado pela equipe no backoffice.
+- Pedidos de orçamento e conversas ainda são de demonstração (ficam no aparelho). O próximo passo é levá-los para o Firestore.
+
 ## Estrutura
 
 ```

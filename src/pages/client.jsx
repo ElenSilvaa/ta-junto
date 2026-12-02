@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Bell, Search as SearchIcon, Heart, MessageCircle, Clock, MapPin, ShieldCheck, Check, X } from 'lucide-react'
 import { CATEGORIES, PROS, ME_CLIENT } from '../data/mock'
 import { useStore, proById, money, timeAgo } from '../store'
-import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast } from '../components/ui'
+import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, useAllPros, featuredFirst } from '../components/ui'
+import { useAuth } from '../auth'
 
 const STATUS = {
   aberto: ['Aguardando orçamentos', 'coral'],
@@ -16,7 +17,9 @@ export function ClientHome() {
   const nav = useNavigate()
   const { state } = useStore()
   const [q, setQ] = useState('')
-  const near = [...PROS].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 4)
+  const { profile } = useAuth()
+  const all = useAllPros()
+  const near = featuredFirst([...all].sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0))).slice(0, 5)
   const pending = state.requests.filter(r => r.mine && r.status === 'orcado').length
 
   return (
@@ -29,7 +32,7 @@ export function ClientHome() {
             {pending > 0 && <span className="dot" style={{ position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 9, background: 'var(--coral)' }} />}
           </button>
         </div>
-        <h1>Oi, {ME_CLIENT.name.split(' ')[0]}! Do que você precisa hoje?</h1>
+        <h1>{profile?.name ? `Oi, ${profile.name.split(' ')[0]}! ` : ''}Do que você precisa hoje?</h1>
         <form className="search" onSubmit={e => { e.preventDefault(); nav(`/buscar?q=${encodeURIComponent(q)}`) }} role="search">
           <SearchIcon size={20} aria-hidden="true" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Ex.: eletricista, faxina, aula..." aria-label="Buscar serviço ou profissional" />
@@ -78,12 +81,13 @@ export function ClientSearch() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') || ''
+  const all = useAllPros()
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const results = useMemo(() => {
     if (!q.trim()) return []
     const n = norm(q)
-    return PROS.filter(p => norm(`${p.name} ${p.headline} ${p.categoryIds.map(id => catById(id).name).join(' ')} ${p.services.map(s => s.name).join(' ')}`).includes(n))
-  }, [q])
+    return featuredFirst(all.filter(p => norm(`${p.name} ${p.headline} ${p.categoryIds.map(id => catById(id).name).join(' ')} ${p.services.map(s => s.name).join(' ')}`).includes(n)))
+  }, [q, all])
   const cats = q.trim() ? CATEGORIES.filter(c => norm(c.name).includes(norm(q))) : CATEGORIES
 
   return (
@@ -127,11 +131,12 @@ export function CategoryList() {
   const cat = catById(id)
   const [sort, setSort] = useState('perto')
   const [today, setToday] = useState(false)
+  const all = useAllPros()
   if (!cat) return <main className="screen"><TopBar title="Categoria" /><Empty title="Categoria não encontrada" /></main>
 
-  let list = PROS.filter(p => p.categoryIds.includes(id))
+  let list = all.filter(p => p.categoryIds.includes(id))
   if (today) list = list.filter(p => p.available === 'Hoje')
-  list = [...list].sort((a, b) => sort === 'perto' ? a.distanceKm - b.distanceKm : sort === 'nota' ? b.rating - a.rating : a.priceFrom - b.priceFrom)
+  list = featuredFirst([...list].sort((a, b) => sort === 'perto' ? (a.distanceKm ?? 0) - (b.distanceKm ?? 0) : sort === 'nota' ? b.rating - a.rating : a.priceFrom - b.priceFrom))
 
   return (
     <main className="screen">
@@ -178,24 +183,25 @@ export function ProProfile() {
         <h1>{pro.name}</h1>
         <p className="meta" style={{ justifyContent: 'center' }}>{pro.headline}</p>
         <div className="meta" style={{ justifyContent: 'center' }}>
-          <Rating value={pro.rating} count={pro.reviews} />
-          <span><MapPin size={13} /> {pro.bairro}, {pro.distanceKm.toString().replace('.', ',')} km</span>
+          {pro.reviews > 0 ? <Rating value={pro.rating} count={pro.reviews} /> : <span className="badge lima">Novo na TÁ JUNTO</span>}
+          <span><MapPin size={13} /> {pro.bairro}{pro.distanceKm != null ? `, ${pro.distanceKm.toString().replace('.', ',')} km` : ''}</span>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
           {pro.verified && <span className="badge indigo"><ShieldCheck size={13} /> Identidade verificada</span>}
+          {pro.top && <span className="badge coral">Top Prestador</span>}
           <span className="badge lima">Disponível: {pro.available}</span>
         </div>
       </div>
 
       <div className="stats" style={{ marginTop: 18 }}>
         <div><b>{pro.reviews}</b><small>serviços</small></div>
-        <div><b>{pro.rating.toFixed(1).replace('.', ',')}</b><small>nota média</small></div>
+        <div><b>{pro.reviews > 0 ? pro.rating.toFixed(1).replace('.', ',') : '–'}</b><small>nota média</small></div>
         <div><b>{pro.responseTime.replace('Responde em ', '')}</b><small>p/ responder</small></div>
       </div>
 
       <section className="section">
         <h2 style={{ marginBottom: 8 }}>Sobre</h2>
-        <p>{pro.bio}</p>
+        <p>{pro.bio || 'Este profissional ainda não escreveu sobre ele.'}</p>
       </section>
 
       <section className="section card">
@@ -209,6 +215,7 @@ export function ProProfile() {
       <section className="section">
         <h2 style={{ marginBottom: 10 }}>Avaliações</h2>
         <div className="stack">
+          {pro.reviewsList.length === 0 && <p className="hint">Ainda sem avaliações. Seja o primeiro a contratar!</p>}
           {pro.reviewsList.map((r, i) => (
             <div className="card" key={i}>
               <div className="meta" style={{ justifyContent: 'space-between' }}><b style={{ color: 'var(--carvao)' }}>{r.author}</b><Rating value={r.rating} /></div>
@@ -247,7 +254,7 @@ export function QuoteRequest() {
     const r = createRequest({ ...form, title: form.title.trim(), description: form.description.trim(), proId: pro?.id || null })
     // Demonstração: um profissional de exemplo responde sozinho alguns segundos depois,
     // a menos que o pedido seja para o Rafael (o profissional da demo responde pelo painel).
-    const auto = pro && pro.id !== 'rafael' ? pro : (!pro ? PROS.find(p => p.categoryIds.includes(form.categoryId) && p.id !== 'rafael') : null)
+    const auto = pro && !pro.real && pro.id !== 'rafael' ? pro : (!pro ? PROS.find(p => p.categoryIds.includes(form.categoryId) && p.id !== 'rafael') : null)
     if (auto) setTimeout(() => sendQuote(r.id, auto.id, auto.priceFrom + 20, 'Oi! Consigo atender no prazo que você pediu. Podemos combinar os detalhes por aqui.'), 6000)
     nav(`/pedidos/${r.id}?novo=1`, { replace: true })
   }

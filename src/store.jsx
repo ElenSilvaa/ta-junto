@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { PROS, ME_PRO, SEED_REQUESTS, SEED_CONVERSATIONS } from './data/mock'
+import { REAL_PROS } from './auth'
 
 // Estado do app guardado no próprio aparelho (localStorage).
 // Pedidos feitos como cliente aparecem no painel do profissional no mesmo aparelho,
@@ -97,7 +98,7 @@ export function StoreProvider({ children }) {
 
 export const useStore = () => useContext(Ctx)
 
-export const proById = id => PROS.find(p => p.id === id)
+export const proById = id => REAL_PROS.find(p => p.id === id) || PROS.find(p => p.id === id)
 export const meAsPro = () => proById(ME_PRO)
 
 // Conversa não lida: a última mensagem é do outro lado e chegou depois da última vez que abri

@@ -4,6 +4,8 @@ import { Send, Search, Briefcase, ArrowLeftRight, RotateCcw, ShieldCheck, Heart 
 import { ME_CLIENT } from '../data/mock'
 import { useStore, proById, meAsPro, timeAgo, isUnread } from '../store'
 import { Logo, TopBar, Avatar, Empty, ProCard, myConversations } from '../components/ui'
+import { useAuth, toCard, initialsOf } from '../auth'
+import { planById } from '../config/plans'
 
 const clientAvatar = name => ({ name, initials: name.split(' ').map(p => p[0]).slice(0, 2).join(''), color: '#FF633F' })
 
@@ -23,11 +25,12 @@ export function Welcome() {
           <span className="ico" style={{ background: 'var(--creme)', color: 'var(--indigo)' }}><Search size={22} /></span>
           <span><b>Preciso de um serviço</b><small>Encontre e peça orçamentos grátis</small></span>
         </button>
-        <button className="role-btn" style={{ background: 'var(--creme)', color: 'var(--indigo)' }} onClick={() => go('profissional', '/painel')}>
+        <button className="role-btn" style={{ background: 'var(--creme)', color: 'var(--indigo)' }} onClick={() => nav('/entrar?perfil=profissional')}>
           <span className="ico" style={{ background: 'var(--indigo)', color: 'var(--lima)' }}><Briefcase size={22} /></span>
-          <span><b>Sou profissional</b><small>Receba pedidos de clientes da região</small></span>
+          <span><b>Sou prestador de serviço</b><small>Cadastre-se grátis e receba pedidos</small></span>
         </button>
-        <p style={{ fontSize: 12, opacity: .7, textAlign: 'center', marginTop: 6 }}>Versão de demonstração com dados fictícios.</p>
+        <button className="link" style={{ color: 'var(--lima)', textAlign: 'center', fontSize: 15, minHeight: 44 }} onClick={() => nav('/entrar?modo=entrar')}>Já tenho conta · Entrar</button>
+        <p style={{ fontSize: 12, opacity: .7, textAlign: 'center' }}>Versão de demonstração: alguns profissionais e pedidos são fictícios.</p>
       </div>
     </main>
   )
@@ -38,7 +41,8 @@ export function Chats() {
   const nav = useNavigate()
   const { state } = useStore()
   const pro = state.role === 'profissional'
-  const list = myConversations(state).sort((a, b) => b.messages.at(-1).at - a.messages.at(-1).at)
+  const { pro: realPro } = useAuth()
+  const list = myConversations(state, realPro?.id).sort((a, b) => b.messages.at(-1).at - a.messages.at(-1).at)
   return (
     <main className="screen">
       <TopBar title="Conversas" back={false} />
@@ -78,6 +82,7 @@ export function Chat() {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const { state, sendMessage, markRead } = useStore()
+  const { user } = useAuth()
   const [text, setText] = useState('')
   const end = useRef(null)
   const pro = state.role === 'profissional'
@@ -131,10 +136,16 @@ export function Chat() {
         {!conv && <Empty icon="Hand" title={`Diga oi para ${other.name.split(' ')[0]}`} text="Conte o que você precisa e tire suas dúvidas antes de fechar." />}
         <div ref={end} />
       </div>
-      <form className="composer" onSubmit={send}>
-        <input value={text} onChange={e => setText(e.target.value)} placeholder="Escreva uma mensagem" aria-label="Mensagem" />
-        <button aria-label="Enviar" disabled={!text.trim()}><Send size={20} /></button>
-      </form>
+      {user ? (
+        <form className="composer" onSubmit={send}>
+          <input value={text} onChange={e => setText(e.target.value)} placeholder="Escreva uma mensagem" aria-label="Mensagem" />
+          <button aria-label="Enviar" disabled={!text.trim()}><Send size={20} /></button>
+        </form>
+      ) : (
+        <div className="composer">
+          <button className="btn primary" style={{ width: '100%', borderRadius: 999, height: 48 }} onClick={() => nav(`/entrar?perfil=cliente&volta=${encodeURIComponent(location.pathname + location.search)}`)}>Entre para conversar</button>
+        </div>
+      )}
     </main>
   )
 }
@@ -143,23 +154,45 @@ export function Chat() {
 export function Account() {
   const nav = useNavigate()
   const { state, setRole, reset } = useStore()
+  const { user, profile, pro: realPro, isAdmin, logout } = useAuth()
   const pro = state.role === 'profissional'
-  const me = pro ? meAsPro() : { ...ME_CLIENT, color: '#FF633F' }
+  const me = realPro ? toCard(realPro.id, realPro)
+    : profile ? { name: profile.name, initials: initialsOf(profile.name), color: '#FF633F' }
+      : pro ? meAsPro() : { ...ME_CLIENT, name: 'Visitante', initials: 'TJ', color: '#FF633F' }
   const favs = state.favorites.map(proById).filter(Boolean)
+
   return (
     <main className="screen">
       <TopBar title="Conta" back={false} />
       <div className="card pro-card">
         <Avatar pro={me} />
-        <div className="info"><b>{me.name}</b><div className="meta">{pro ? 'Conta profissional' : `Cliente · ${ME_CLIENT.bairro}, Cajamar`}</div></div>
+        <div className="info">
+          <b>{me.name}</b>
+          <div className="meta">
+            {!user ? 'Você está navegando sem conta'
+              : realPro ? `Prestador · plano ${planById(realPro.plan).name}`
+                : `Cliente${profile?.bairro ? ` · ${profile.bairro}` : ''}`}
+          </div>
+          {user && <div className="meta">{user.email}</div>}
+        </div>
       </div>
 
-      <section className="section stack">
-        <button className="btn dark" onClick={() => { const r = pro ? 'cliente' : 'profissional'; setRole(r); nav(pro ? '/inicio' : '/painel') }}>
-          <ArrowLeftRight size={18} /> Usar como {pro ? 'cliente' : 'profissional'}
-        </button>
-        <p className="hint" style={{ textAlign: 'center' }}>Na demonstração, um pedido feito como cliente aparece no painel do profissional neste mesmo aparelho.</p>
-      </section>
+      {!user && (
+        <section className="section stack">
+          <button className="btn primary" onClick={() => nav('/entrar?perfil=cliente')}>Entrar ou criar conta</button>
+          <button className="btn soft" onClick={() => nav('/entrar?perfil=profissional')}>Sou prestador de serviço</button>
+        </section>
+      )}
+
+      {user && (
+        <section className="section stack">
+          {realPro
+            ? <button className="btn soft" onClick={() => nav('/cadastro?perfil=profissional')}>Editar cadastro de prestador</button>
+            : <button className="btn soft" onClick={() => nav('/cadastro?perfil=cliente')}>Meus dados</button>}
+          {realPro && <button className="btn soft" onClick={() => nav('/planos')}>Planos</button>}
+          {isAdmin && <button className="btn dark" onClick={() => nav('/admin')}><ShieldCheck size={18} /> Backoffice da equipe</button>}
+        </section>
+      )}
 
       {!pro && (
         <section className="section">
@@ -169,11 +202,22 @@ export function Account() {
         </section>
       )}
 
+      {!user && (
+        <section className="section stack">
+          <h2>Demonstração</h2>
+          <button className="btn soft" onClick={() => { const r = pro ? 'cliente' : 'profissional'; setRole(r); nav(pro ? '/inicio' : '/painel') }}>
+            <ArrowLeftRight size={18} /> Ver o app como {pro ? 'cliente' : 'profissional'}
+          </button>
+          <button className="btn soft" onClick={reset}><RotateCcw size={18} /> Restaurar dados de exemplo</button>
+        </section>
+      )}
+
       <section className="section stack">
-        <button className="btn soft" onClick={() => { reset() }}><RotateCcw size={18} /> Restaurar dados de exemplo</button>
-        <button className="btn soft" onClick={() => { setRole(null); nav('/', { replace: true }) }}>Voltar para a tela inicial</button>
+        {user
+          ? <button className="btn soft" onClick={async () => { await logout(); setRole(null); nav('/', { replace: true }) }}>Sair da conta</button>
+          : <button className="btn soft" onClick={() => { setRole(null); nav('/', { replace: true }) }}>Voltar para a tela inicial</button>}
       </section>
-      <p className="demo-note">TÁ JUNTO · versão 0.1 de demonstração · dados fictícios</p>
+      <p className="demo-note">TÁ JUNTO · versão 0.2 · pedidos e conversas ainda são de demonstração</p>
     </main>
   )
 }

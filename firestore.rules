@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Regras de segurança da TÁ JUNTO.
+// Cole este arquivo em: Firebase → Firestore Database → Regras → Publicar.
+//
+// Quem é da equipe: quem tiver um documento em admins/{uid} (criado à mão no console).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // Equipe: cada um só consegue ler o próprio documento (para o app saber se é admin).
+    // Ninguém cria ou altera pelo app: isso é feito no console do Firebase.
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Perfil de quem usa o app (cliente ou prestador)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.role in ['cliente', 'profissional']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update: if (isOwner(uid)
+          && request.resource.data.role in ['cliente', 'profissional']
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80)
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Cadastro público do prestador
+    match /pros/{uid} {
+      // Vitrine: qualquer pessoa vê prestadores aprovados; o dono e a equipe veem sempre
+      allow read: if resource.data.status == 'aprovado' || isOwner(uid) || isAdmin();
+
+      // Primeiro envio: sempre entra em análise, no Free, sem selos
+      allow create: if isOwner(uid)
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.plan == 'free'
+        && request.resource.data.badges.size() == 0
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.categoryIds is list && request.resource.data.categoryIds.size() <= 3
+        && request.resource.data.services is list && request.resource.data.services.size() <= 10;
+
+      // O prestador edita os próprios dados, mas não mexe em status, plano, selos nem notas da equipe.
+      // Exceção: depois de "pedir ajustes", ele pode reenviar (rejeitado -> pendente).
+      allow update: if isAdmin() || (isOwner(uid)
+        && onlyChanges(['name', 'whatsapp', 'bairro', 'city', 'radiusKm', 'categoryIds', 'headline', 'bio',
+                        'services', 'planRequested', 'quotesMonth', 'updatedAt', 'status', 'reviewNote'])
+        && (request.resource.data.status == resource.data.status
+            || (resource.data.status == 'rejeitado' && request.resource.data.status == 'pendente'))
+        && (request.resource.data.planRequested == null || request.resource.data.planRequested in ['free', 'pro', 'premium'])
+        && request.resource.data.categoryIds.size() <= 3
+        && request.resource.data.services.size() <= 10);
+
+      allow delete: if isAdmin();
+    }
+
+    // Documento do prestador (CPF/CNPJ): só o dono e a equipe leem
+    match /prosPrivate/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid) || isAdmin();
+    }
+
+    // Todo o resto fica fechado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
