@@ -22,6 +22,8 @@
   --r-lg: 24px;
   --shadow: 0 6px 18px rgba(48, 43, 120, .08);
   --tab-h: 68px;
+  /* Espaço livre embaixo para o selo "Powered by Netlify" (só no site publicado, ver main.jsx) */
+  --badge-space: 0px;
   color-scheme: light;
 }
 
@@ -56,8 +58,8 @@ p { margin: 0; }
 @media (min-width: 520px) {
   .app { box-shadow: 0 0 0 1px var(--line), 0 30px 60px rgba(48, 43, 120, .12); }
 }
-.screen { flex: 1; padding: 0 16px calc(var(--tab-h) + 24px + env(safe-area-inset-bottom)); }
-.screen.no-tabs { padding-bottom: 32px; }
+.screen { flex: 1; padding: 0 16px calc(var(--tab-h) + 24px + var(--badge-space) + env(safe-area-inset-bottom)); }
+.screen.no-tabs { padding-bottom: calc(32px + var(--badge-space)); }
 
 /* ---------- Cabeçalhos ---------- */
 .topbar {
@@ -169,7 +171,7 @@ p { margin: 0; }
 .btn-row { display: flex; gap: 8px; }
 .btn-row .btn { flex: 1; }
 .sticky-cta {
-  position: sticky; bottom: 0; margin: 20px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  position: sticky; bottom: 0; margin: 20px -16px 0; padding: 12px 16px calc(12px + var(--badge-space) + env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--creme) 30%);
 }
 
@@ -190,7 +192,7 @@ p { margin: 0; }
   width: 100%; max-width: 480px; z-index: 10;
   display: flex; justify-content: space-around;
   background: var(--white); border-top: 1px solid var(--line);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  padding: 6px 4px calc(6px + var(--badge-space) + env(safe-area-inset-bottom));
 }
 .tabbar a {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -210,14 +212,14 @@ p { margin: 0; }
 .service-row:last-child { border-bottom: 0; }
 
 /* ---------- Conversa ---------- */
-.thread { display: flex; flex-direction: column; gap: 8px; padding-bottom: 90px; }
+.thread { display: flex; flex-direction: column; gap: 8px; padding-bottom: calc(90px + var(--badge-space)); }
 .bubble { max-width: 80%; padding: 10px 14px; border-radius: 18px; font-size: 15px; }
 .bubble.me { align-self: flex-end; background: var(--indigo); color: var(--creme); border-bottom-right-radius: 4px; }
 .bubble.them { align-self: flex-start; background: var(--white); border-bottom-left-radius: 4px; }
 .bubble small { display: block; font-size: 11px; opacity: .7; margin-top: 2px; }
 .composer {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
-  display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--creme); border-top: 1px solid var(--line);
+  display: flex; gap: 8px; padding: 10px 12px calc(10px + var(--badge-space) + env(safe-area-inset-bottom)); background: var(--creme); border-top: 1px solid var(--line);
 }
 .composer input { flex: 1; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 16px; min-height: 48px; font-size: 16px; background: var(--white); }
 .composer button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--coral); color: var(--carvao); display: grid; place-items: center; }
@@ -227,7 +229,7 @@ p { margin: 0; }
 .empty .ico { width: 64px; height: 64px; border-radius: 20px; background: var(--indigo-soft); color: var(--indigo); display: grid; place-items: center; }
 
 /* ---------- Boas-vindas ---------- */
-.welcome { min-height: 100dvh; display: flex; flex-direction: column; background: var(--indigo); color: var(--creme); padding: calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom)); position: relative; overflow: hidden; }
+.welcome { min-height: 100dvh; display: flex; flex-direction: column; background: var(--indigo); color: var(--creme); padding: calc(28px + env(safe-area-inset-top)) 22px calc(28px + var(--badge-space) + env(safe-area-inset-bottom)); position: relative; overflow: hidden; }
 /* Formas decorativas ficam numa área própria, acima do texto, sem sobrepor nada */
 .welcome .art { position: relative; flex: 1 1 auto; min-height: 150px; max-height: 300px; margin: 16px -22px 20px; overflow: hidden; }
 .welcome .shape1 { position: absolute; right: -40px; top: 0; width: 62%; aspect-ratio: 1; max-width: 240px; border-radius: 0 0 0 100%; background: var(--coral); }
@@ -242,7 +244,7 @@ p { margin: 0; }
 .role-btn .ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(var(--tab-h) + 20px); transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(var(--tab-h) + 20px + var(--badge-space)); transform: translateX(-50%);
   background: var(--carvao); color: var(--white); padding: 12px 18px; border-radius: 999px; font-size: 14px; z-index: 30;
   display: flex; gap: 8px; align-items: center; max-width: calc(100% - 32px);
 }
@@ -333,3 +335,7 @@ button.admin-row:hover, .admin-row.on { background: var(--indigo-soft); }
 .legal ul { padding-left: 20px; margin: 0 0 10px; display: grid; gap: 6px; font-size: 15px; }
 
 .push-card { display: flex; gap: 12px; align-items: flex-start; background: var(--lima); color: var(--indigo); box-shadow: none; }
+
+/* No site publicado no plano grátis do Netlify aparece um selo fixo no canto de baixo.
+   Reservamos uma faixa embaixo para ele não cobrir botões, abas e o campo de mensagem. */
+html.has-host-badge { --badge-space: 64px; }
