@@ -12,7 +12,8 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 - ✅ Planos Free / Pro / Premium com pagamento por link da InfinitePay
 - ✅ Backoffice: aprovar, pedir ajustes, suspender, selos e ativação de plano
 - ✅ Pedido de orçamento, orçamento, aceite e conversa em tempo real
-- ✅ Regras de segurança com 27 testes automáticos (`npm run test:rules`)
+- ✅ Avisos no celular, termos, privacidade, exclusão de conta e ícone final
+- ✅ Regras de segurança com 29 testes automáticos (`npm run test:rules`)
 
 ## 🔴 Obrigatório antes de abrir ao público
 1. ✅ **Termos de uso e Política de privacidade (LGPD)** — páginas prontas em `/termos` e `/privacidade`, com link no cadastro e na Conta. E-mail de contato: elensilvadesign@gmail.com. Vale revisão de um advogado quando crescer.
@@ -25,7 +26,7 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 
 ## 🟡 Logo depois do lançamento
 8. **Avaliações** — o cliente avalia o prestador depois do serviço fechado (nota + comentário). É o que gera confiança.
-9. **Fotos** — foto de perfil e portfólio do prestador (Cloudinary, plano grátis).
+9. ✅ **Fotos** — foto de perfil e portfólio do prestador (Cloudinary, plano grátis), com limite por plano.
 10. **Prévia ao compartilhar** — imagem e texto que aparecem quando o link é enviado no WhatsApp/Instagram.
 11. **Página institucional (landing page)** — apresentação, como funciona, categorias, cadastro de interessados.
 12. **Avisos de erro** — registrar erros que acontecem no celular dos usuários para corrigirmos rápido.
