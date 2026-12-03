@@ -6,7 +6,7 @@ import {
   Apple, Brain, PawPrint, Dog, Bath, Bone, Gem, Scissors, Armchair, Brush, BookOpen, GraduationCap,
   Languages, Music, Camera, CakeSlice, PartyPopper, Speaker, UtensilsCrossed, Car, Wrench, Laptop,
   Smartphone, PenTool, Megaphone, Calculator, Scale, Shirt, LayoutGrid, ChevronRight, SearchX,
-  Hourglass, Inbox, Radar, CheckCircle2, Circle, Check
+  Hourglass, Inbox, Radar, CheckCircle2, Circle, Check, Clapperboard, Printer, Gift
 } from 'lucide-react'
 import { ChevronLeft, Star, MapPin, BadgeCheck, Award, Home, Search, ClipboardList, MessageCircle, User, LayoutDashboard, Briefcase } from 'lucide-react'
 import { CATEGORIES } from '../config/categories'
@@ -26,7 +26,7 @@ export function Logo({ size = 22, light = false }) {
 
 // Só os ícones usados pelo app (importar a biblioteca inteira deixaria o app pesado)
 const ICONS = {
-  Zap, Droplet, HardHat, Paintbrush, Hammer, Sofa, KeyRound, Frame, Fence, AirVent, WashingMachine, Bug, Truck, Sparkles, Leaf, Waves, Baby, HeartHandshake, Stethoscope, Activity, Hand, Dumbbell, Apple, Brain, PawPrint, Dog, Bath, Bone, Gem, Scissors, Armchair, Brush, BookOpen, GraduationCap, Languages, Music, Camera, CakeSlice, PartyPopper, Speaker, UtensilsCrossed, Car, Wrench, Laptop, Smartphone, PenTool, Megaphone, Calculator, Scale, Shirt, LayoutGrid, ChevronRight, SearchX, Hourglass, Inbox, Radar, CheckCircle2, Circle, Check, Briefcase, ClipboardList, MessageCircle
+  Clapperboard, Printer, Gift, Zap, Droplet, HardHat, Paintbrush, Hammer, Sofa, KeyRound, Frame, Fence, AirVent, WashingMachine, Bug, Truck, Sparkles, Leaf, Waves, Baby, HeartHandshake, Stethoscope, Activity, Hand, Dumbbell, Apple, Brain, PawPrint, Dog, Bath, Bone, Gem, Scissors, Armchair, Brush, BookOpen, GraduationCap, Languages, Music, Camera, CakeSlice, PartyPopper, Speaker, UtensilsCrossed, Car, Wrench, Laptop, Smartphone, PenTool, Megaphone, Calculator, Scale, Shirt, LayoutGrid, ChevronRight, SearchX, Hourglass, Inbox, Radar, CheckCircle2, Circle, Check, Briefcase, ClipboardList, MessageCircle
 }
 
 export function Icon({ name, size = 20, ...rest }) {

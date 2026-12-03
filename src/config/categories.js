@@ -69,6 +69,7 @@ export const CATEGORIES = [
 
   // Festas e eventos
   { id: 'fotografia', name: 'Fotógrafo', icon: 'Camera', group: 'eventos' },
+  { id: 'videomaker', name: 'Videomaker', icon: 'Clapperboard', group: 'eventos' },
   { id: 'buffet', name: 'Buffet e doces', icon: 'CakeSlice', group: 'eventos' },
   { id: 'decoracao', name: 'Decoração de festas', icon: 'PartyPopper', group: 'eventos' },
   { id: 'dj', name: 'DJ e som', icon: 'Speaker', group: 'eventos' },
@@ -84,6 +85,8 @@ export const CATEGORIES = [
 
   // Serviços profissionais
   { id: 'design', name: 'Design', icon: 'PenTool', group: 'profissionais' },
+  { id: 'impressao', name: 'Impressão e gráfica', icon: 'Printer', group: 'profissionais' },
+  { id: 'papelaria', name: 'Papelaria personalizada', icon: 'Gift', group: 'profissionais' },
   { id: 'marketing', name: 'Marketing digital', icon: 'Megaphone', group: 'profissionais' },
   { id: 'contabilidade', name: 'Contabilidade', icon: 'Calculator', group: 'profissionais' },
   { id: 'consultoria', name: 'Consultoria', icon: 'Briefcase', group: 'profissionais' },
