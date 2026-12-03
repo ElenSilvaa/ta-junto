@@ -17,6 +17,11 @@ service cloud.firestore {
     function isApprovedPro() { return signedIn() && exists(proPath(uid())) && get(proPath(uid())).data.status == 'aprovado'; }
     // Mês atual no formato AAAAMM (o app usa a mesma conta, em UTC)
     function nowYm() { return request.time.year() * 100 + request.time.month(); }
+    // Conta suspensa pela equipe não faz pedidos nem manda mensagens
+    function notSuspended() {
+      return !exists(/databases/$(database)/documents/users/$(uid()))
+        || get(/databases/$(database)/documents/users/$(uid())).data.get('suspended', false) != true;
+    }
 
     // ---------- Equipe ----------
     match /admins/{id} {
@@ -27,9 +32,16 @@ service cloud.firestore {
     // ---------- Perfil de quem usa o app ----------
     match /users/{id} {
       allow read: if isOwner(id) || isAdmin();
-      allow create, update: if (isOwner(id)
+      allow create: if (isOwner(id)
           && request.resource.data.role in ['cliente', 'profissional']
-          && request.resource.data.name is string && request.resource.data.name.size() <= 80)
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.get('suspended', false) == false)
+        || isAdmin();
+      // a própria pessoa não mexe na suspensão (só a equipe)
+      allow update: if (isOwner(id)
+          && request.resource.data.role in ['cliente', 'profissional']
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['suspended', 'suspendedNote', 'suspendedAt']))
         || isAdmin();
       allow delete: if isOwner(id) || isAdmin();
     }
@@ -96,7 +108,7 @@ service cloud.firestore {
         resource.data.clientId == uid()
         || (isApprovedPro() && (resource.data.proId == null || resource.data.proId == uid() || resource.data.acceptedProId == uid()))));
 
-      allow create: if signedIn()
+      allow create: if signedIn() && notSuspended()
         && request.resource.data.keys().hasOnly(['clientId', 'clientName', 'categoryId', 'proId', 'title', 'description',
                                                  'when', 'bairro', 'city', 'status', 'quoteCount', 'acceptedProId', 'createdAt', 'updatedAt'])
         && request.resource.data.clientId == uid()
@@ -190,7 +202,7 @@ service cloud.firestore {
         // a equipe pode ler para analisar denúncias
         allow read: if isAdmin() || (signedIn()
           && uid() in get(/databases/$(database)/documents/conversations/$(cid)).data.members);
-        allow create: if signedIn()
+        allow create: if signedIn() && notSuspended()
           && uid() in getAfter(/databases/$(database)/documents/conversations/$(cid)).data.members
           // conversa bloqueada não recebe mensagens
           && getAfter(/databases/$(database)/documents/conversations/$(cid)).data.get('blockedBy', []).size() == 0

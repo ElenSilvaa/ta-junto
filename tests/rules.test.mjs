@@ -304,3 +304,30 @@ test('equipe lê mensagens de conversa denunciada; outros não', async () => {
   await assertSucceeds(getDocs(collection(as('eva'), 'conversations/ana_bia/messages')))
   await assertFails(getDocs(collection(as('caio'), 'conversations/ana_bia/messages')))
 })
+
+/* ---------------- Cliente suspenso ---------------- */
+
+test('equipe suspende cliente; ele não se reativa sozinho', async () => {
+  await assertSucceeds(updateDoc(doc(as('eva'), 'users/ana'), { suspended: true, suspendedNote: 'teste' }))
+  await assertFails(updateDoc(doc(as('ana'), 'users/ana'), { suspended: false }))
+  await assertSucceeds(updateDoc(doc(as('ana'), 'users/ana'), { bairro: 'Centro' }))
+})
+
+test('cliente suspenso não faz pedido nem manda mensagem', async () => {
+  await sendMsg(as('ana'), 'ana', 'Oi', true)
+  await env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(), 'users/ana'), { suspended: true }))
+  await assertFails(setDoc(doc(as('ana'), 'requests/r9'), newRequest()))
+  await assertFails(sendMsg(as('ana'), 'ana', 'Ei'))
+  await env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(), 'users/ana'), { suspended: false }))
+  await assertSucceeds(setDoc(doc(as('ana'), 'requests/r9'), newRequest()))
+})
+
+test('ninguém cria a própria conta já com suspensão', async () => {
+  await assertFails(setDoc(doc(as('novo'), 'users/novo'), { role: 'cliente', name: 'Novo', suspended: true }))
+  await assertSucceeds(setDoc(doc(as('novo'), 'users/novo'), { role: 'cliente', name: 'Novo' }))
+})
+
+test('só a equipe marca plano sem vencimento', async () => {
+  await assertFails(updateDoc(doc(as('bia'), 'pros/bia'), { planLifetime: true }))
+  await assertSucceeds(updateDoc(doc(as('eva'), 'pros/bia'), { plan: 'premium', planLifetime: true }))
+})

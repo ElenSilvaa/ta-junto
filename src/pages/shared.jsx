@@ -7,6 +7,7 @@ import { Logo, TopBar, Avatar, Empty, ProCard } from '../components/ui'
 import { useAuth, toCard, initialsOf, errorText } from '../auth'
 import { planById } from '../config/plans'
 import { PushCard } from '../components/PushCard'
+import { LEGAL } from '../config/legal'
 import { timeAgo } from '../store'
 import { useConversations, useConversation, useMessages, sendMessage, markRead, isUnreadConv, setConversationBlocked } from '../data/live'
 
@@ -257,6 +258,27 @@ export function Account() {
         {user && <Link className="link" style={{ color: 'var(--muted)' }} to="/conta/excluir">Excluir minha conta</Link>}
       </p>
       <p className="demo-note">TÁ JUNTO · versão 0.4</p>
+    </main>
+  )
+}
+
+/* ---------------- Conta suspensa ---------------- */
+export function Suspended() {
+  const nav = useNavigate()
+  const { profile, logout } = useAuth()
+  const { setRole } = useStore()
+  return (
+    <main className="screen no-tabs" style={{ display: 'grid', alignContent: 'center', gap: 14, textAlign: 'center' }}>
+      <Logo size={24} />
+      <h1>Sua conta está suspensa</h1>
+      <p style={{ fontSize: 15 }}>Enquanto a conta estiver suspensa, não é possível fazer pedidos nem mandar mensagens.</p>
+      {profile?.suspendedNote && <p className="card" style={{ fontSize: 15 }}>Motivo: {profile.suspendedNote}</p>}
+      <p className="hint">Se achar que foi um engano, fale com a equipe: <a className="link" href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></p>
+      <button className="btn soft" onClick={async () => { await logout(); setRole(null); nav('/', { replace: true }) }}>Sair da conta</button>
+      <p className="demo-note" style={{ display: 'flex', gap: 14, justifyContent: 'center' }}>
+        <Link className="link" to="/termos">Termos de uso</Link>
+        <Link className="link" style={{ color: 'var(--muted)' }} to="/conta/excluir">Excluir minha conta</Link>
+      </p>
     </main>
   )
 }

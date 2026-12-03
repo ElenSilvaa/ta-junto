@@ -5,7 +5,7 @@ import { useAuth } from './auth'
 import { TabBar } from './components/ui'
 import { ClientHome, ClientSearch, CategoryList, ProProfile, QuoteRequest, Requests, RequestDetail } from './pages/client'
 import { ProDashboard, Opportunity, ProArea } from './pages/pro'
-import { Welcome, Chats, Chat, Account } from './pages/shared'
+import { Welcome, Chats, Chat, Account, Suspended } from './pages/shared'
 import { SignIn, Register, Plans, Loading, DeleteAccount } from './pages/account'
 import { Terms, Privacy } from './pages/legal'
 import { Admin } from './pages/admin'
@@ -35,6 +35,11 @@ export default function App() {
 
   const home = state.role === 'profissional' ? '/painel' : '/inicio'
   const open = ['/entrar', '/cadastro', '/planos', '/termos', '/privacidade']
+
+  // Cliente suspenso pela equipe: só vê o aviso (e pode ler os termos ou excluir a conta)
+  if (profile?.suspended && !['/termos', '/privacidade', '/conta/excluir'].includes(pathname)) {
+    return <div className="app"><Suspended /></div>
+  }
 
   if (!state.role && !user && !open.includes(pathname)) {
     return <div className="app"><Welcome /></div>

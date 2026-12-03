@@ -11,7 +11,8 @@ import { money } from '../store'
 import { photo } from '../photos'
 
 // Plano pago vale 30 dias a partir da ativação (ver Termos de uso)
-const planEnd = p => p.plan !== 'free' && p.planSince?.toDate ? new Date(p.planSince.toDate().getTime() + 30 * 864e5) : null
+// Plano sem vencimento (ex.: perfil da própria equipe) nunca vence nem conta na receita
+const planEnd = p => p.plan !== 'free' && !p.planLifetime && p.planSince?.toDate ? new Date(p.planSince.toDate().getTime() + 30 * 864e5) : null
 const fmtDate = ts => ts?.toDate ? ts.toDate().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
 const fmtDoc = (t, n = '') => t === 'CPF'
   ? n.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
@@ -37,6 +38,7 @@ export function Admin() {
   const [tab, setTab] = useState('pendente')
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(null)
+  const [openClient, setOpenClient] = useState(null)
   const [err, setErr] = useState('')
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function Admin() {
     clientes: clients.length
   }), [pros, clients, reports])
 
-  const mrr = pros.filter(p => p.status === 'aprovado').reduce((s, p) => s + planById(p.plan).price, 0)
+  const mrr = pros.filter(p => p.status === 'aprovado' && !p.planLifetime).reduce((s, p) => s + planById(p.plan).price, 0)
 
   if (loading || (user && !adminChecked)) return <div className="admin" style={{ display: 'grid', placeItems: 'center' }}><div className="spinner" aria-label="Carregando" /></div>
   if (!user || !isAdmin) {
@@ -107,7 +109,7 @@ export function Admin() {
         <div className="admin-tools">
           <div className="chips" role="tablist" style={{ margin: 0, padding: 0, flexWrap: 'wrap' }}>
             {TABS.map(([k, l]) => (
-              <button key={k} role="tab" className="chip" aria-pressed={tab === k} onClick={() => { setTab(k); setOpenId(null); setOpenReport(null) }}>{l} ({counts[k]})</button>
+              <button key={k} role="tab" className="chip" aria-pressed={tab === k} onClick={() => { setTab(k); setOpenId(null); setOpenReport(null); setOpenClient(null) }}>{l} ({counts[k]})</button>
             ))}
           </div>
           <label className="search" style={{ minHeight: 44, boxShadow: 'none', border: '1.5px solid var(--line)' }}>
@@ -116,7 +118,7 @@ export function Admin() {
           </label>
         </div>
 
-        <div className={`admin-grid${open || (tab === 'denuncias' && openReport) ? ' has-detail' : ''}`}>
+        <div className={`admin-grid${open || (tab === 'denuncias' && openReport) || (tab === 'clientes' && openClient) ? ' has-detail' : ''}`}>
           <div className="admin-list">
             {list.length === 0 && <p className="hint" style={{ padding: 24, textAlign: 'center' }}>Nada por aqui.</p>}
             {tab === 'denuncias'
@@ -132,11 +134,14 @@ export function Admin() {
               ))
               : tab === 'clientes'
               ? list.map(c => (
-                <div key={c.id} className="admin-row">
-                  <span className="avatar" style={{ background: 'var(--coral)' }}>{initialsOf(c.name)}</span>
-                  <div style={{ flex: 1 }}><b>{c.name}</b><div className="meta">{c.email} · {c.bairro || 'sem bairro'}</div></div>
-                  <span className="meta">{fmtDate(c.createdAt)}</span>
-                </div>
+                <button key={c.id} className={`admin-row${openClient === c.id ? ' on' : ''}`} onClick={() => setOpenClient(c.id)}>
+                  <span className="avatar" style={{ background: c.suspended ? 'var(--muted)' : 'var(--coral)' }}>{initialsOf(c.name)}</span>
+                  <div style={{ flex: 1, textAlign: 'left' }}><b>{c.name}</b><div className="meta">{c.email} · {c.bairro || 'sem bairro'}</div></div>
+                  <span style={{ display: 'grid', gap: 4, justifyItems: 'end' }}>
+                    {c.suspended ? <span className="badge indigo">Suspenso</span> : <span className="badge ok">Ativo</span>}
+                    <span className="meta">{fmtDate(c.createdAt)}</span>
+                  </span>
+                </button>
               ))
               : list.map(p => {
                 const [label, tone] = STATUS_PRO[p.status] || ['—', 'indigo']
@@ -155,10 +160,16 @@ export function Admin() {
                 )
               })}
           </div>
-          {tab !== 'denuncias' && open && <ProDetail key={open.id} p={open} onClose={() => setOpenId(null)} />}
+          {tab !== 'denuncias' && tab !== 'clientes' && open && <ProDetail key={open.id} p={open} onClose={() => setOpenId(null)} />}
+          {tab === 'clientes' && openClient && clients.find(c => c.id === openClient) && (
+            <ClientDetail key={openClient} c={clients.find(c => c.id === openClient)} reports={reports} nameOf={nameOf} onClose={() => setOpenClient(null)}
+              onOpenReport={id => { setTab('denuncias'); setOpenClient(null); setOpenReport(id) }} />
+          )}
           {tab === 'denuncias' && openReport && reports.find(r => r.id === openReport) && (
             <ReportDetail key={openReport} r={reports.find(r => r.id === openReport)} nameOf={nameOf} pro={pros.find(p => p.id === reports.find(r => r.id === openReport).targetUid)}
-              onClose={() => setOpenReport(null)} onOpenPro={p => { setTab(p.status); setOpenReport(null); setOpenId(p.id) }} />
+              onClose={() => setOpenReport(null)} onOpenPro={p => { setTab(p.status); setOpenReport(null); setOpenId(p.id) }}
+              client={clients.find(c => c.id === reports.find(r => r.id === openReport).targetUid)}
+              onOpenClient={c => { setTab('clientes'); setOpenReport(null); setOpenClient(c.id) }} />
           )}
         </div>
       </div>
@@ -267,6 +278,11 @@ function ProDetail({ p, onClose }) {
         <div className="chips" style={{ margin: 0, padding: 0 }}>
           {PLANS.map(pl => <button key={pl.id} className="chip" aria-pressed={p.plan === pl.id} disabled={busy} onClick={() => act({ plan: pl.id, planRequested: null, planSince: serverTimestamp() }, `Plano alterado para ${pl.name}`)}>{pl.name}</button>)}
         </div>
+        <label className="check" style={{ marginTop: 10 }}>
+          <input type="checkbox" checked={!!p.planLifetime} disabled={busy} onChange={e => act({ planLifetime: e.target.checked }, e.target.checked ? 'Plano agora não vence' : 'Plano volta a vencer em 30 dias')} />
+          <span><b>Plano sem vencimento</b><br /><small className="hint">Para o perfil da equipe ou parceiros. Não vence e não entra na receita mensal.</small></span>
+        </label>
+        {p.planLifetime && <p className="meta">{planById(p.plan).name} sem vencimento</p>}
       </div>
 
       {msg && <p className="form-msg ok" role="status">{msg}</p>}
@@ -274,7 +290,7 @@ function ProDetail({ p, onClose }) {
   )
 }
 
-function ReportDetail({ r, nameOf, pro, onClose, onOpenPro }) {
+function ReportDetail({ r, nameOf, pro, client, onClose, onOpenPro, onOpenClient }) {
   const [msgs, setMsgs] = useState(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -295,6 +311,7 @@ function ReportDetail({ r, nameOf, pro, onClose, onOpenPro }) {
       <div className="detail-sec">
         <h3>Quem foi denunciado</h3>
         <p><b>{nameOf(r.targetUid)}</b> {pro ? '(prestador)' : '(cliente)'} · denúncia de {r.targetType}</p>
+        {!pro && client?.suspended && <p className="meta">Cliente suspenso</p>}
         {pro && <p className="meta">Status do prestador: {(STATUS_PRO[pro.status] || [pro.status])[0]}</p>}
         <h3 style={{ marginTop: 8 }}>Quem denunciou</h3>
         <p>{nameOf(r.reporterId)}</p>
@@ -322,8 +339,106 @@ function ReportDetail({ r, nameOf, pro, onClose, onOpenPro }) {
             : <button className="btn soft sm" disabled={busy} onClick={() => act(() => updateDoc(doc(db, 'reports', r.id), { status: 'aberta' }), 'Denúncia reaberta')}>Reabrir</button>}
           {pro && pro.status !== 'suspenso' && <button className="btn soft sm" disabled={busy} onClick={() => act(() => updateDoc(doc(db, 'pros', pro.id), { status: 'suspenso', reviewedAt: serverTimestamp() }), 'Prestador suspenso')}><Pause size={16} /> Suspender prestador</button>}
           {pro && <button className="btn soft sm" onClick={() => onOpenPro(pro)}>Abrir cadastro</button>}
+          {!pro && client && <button className="btn soft sm" onClick={() => onOpenClient(client)}>Abrir ficha do cliente</button>}
         </div>
         {msg && <p className="form-msg ok" role="status" style={{ marginTop: 10 }}>{msg}</p>}
+      </div>
+    </aside>
+  )
+}
+
+const REQ_STATUS = { aberto: 'Aguardando orçamentos', orcado: 'Com orçamento', fechado: 'Fechado', cancelado: 'Cancelado' }
+
+function ClientDetail({ c, reports, nameOf, onClose, onOpenReport }) {
+  const [reqs, setReqs] = useState(null)
+  const [note, setNote] = useState(c.suspendedNote || '')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    return onSnapshot(query(collection(db, 'requests'), where('clientId', '==', c.id)),
+      s => setReqs(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))),
+      () => setReqs([]))
+  }, [c.id])
+  const against = reports.filter(r => r.targetUid === c.id)
+  const made = reports.filter(r => r.reporterId === c.id)
+  const phone = (c.phone || '').replace(/\D/g, '')
+  const open = (reqs || []).filter(r => r.status === 'aberto' || r.status === 'orcado')
+
+  const act = async (fn, ok) => { setBusy(true); setMsg(''); try { await fn(); setMsg(ok) } catch (e) { setMsg(errorText(e)) } finally { setBusy(false) } }
+  const suspend = () => act(async () => {
+    await updateDoc(doc(db, 'users', c.id), { suspended: true, suspendedNote: note.trim() || null, suspendedAt: serverTimestamp() })
+    // pedidos em aberto do cliente suspenso são cancelados
+    await Promise.all(open.map(r => updateDoc(doc(db, 'requests', r.id), { status: 'cancelado', updatedAt: serverTimestamp() }).catch(() => {})))
+  }, 'Cliente suspenso' + (open.length ? ` e ${open.length} pedido(s) em aberto cancelado(s)` : ''))
+  const reactivate = () => act(() => updateDoc(doc(db, 'users', c.id), { suspended: false, suspendedNote: null, suspendedAt: null }), 'Cliente reativado')
+
+  return (
+    <aside className="admin-detail" aria-label={`Ficha de ${c.name}`}>
+      <button className="link" onClick={onClose} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 12 }}><ArrowLeft size={16} /> Voltar para a lista</button>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <span className="avatar lg" style={{ background: c.suspended ? 'var(--muted)' : 'var(--coral)', width: 64, height: 64, fontSize: 22 }}>{initialsOf(c.name)}</span>
+        <div>
+          <h2>{c.name}</h2>
+          <p className="meta">Cliente desde {fmtDate(c.createdAt)}</p>
+          {c.suspended ? <span className="badge indigo">Suspenso</span> : <span className="badge ok">Ativo</span>}
+        </div>
+      </div>
+
+      <div className="detail-sec">
+        <h3>Contato</h3>
+        <p className="meta">E-mail: {c.email || '—'}</p>
+        <p className="meta"><Phone size={14} /> {c.phone || 'sem telefone'} {phone && <a className="link" href={`https://wa.me/55${phone}`} target="_blank" rel="noreferrer">abrir WhatsApp</a>}</p>
+        <p className="meta"><MapPin size={14} /> {c.bairro || 'sem bairro'}, {c.city || 'Cajamar'}</p>
+      </div>
+
+      <div className="detail-sec">
+        <h3>Pedidos ({reqs === null ? '…' : reqs.length})</h3>
+        {reqs === null ? <p className="meta">Carregando…</p> : reqs.length === 0 ? <p className="meta">Nenhum pedido ainda.</p> : (
+          <div style={{ display: 'grid', gap: 6 }}>
+            {reqs.slice(0, 20).map(r => (
+              <div key={r.id} className="service-row" style={{ padding: '6px 0' }}>
+                <span><b style={{ fontSize: 14 }}>{r.title}</b><br /><small className="meta">{catById(r.categoryId)?.name} · {fmtDate(r.createdAt)} · {r.quoteCount || 0} orçamento(s)</small></span>
+                <span className="meta">{REQ_STATUS[r.status] || r.status}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="detail-sec">
+        <h3>Denúncias</h3>
+        {against.length === 0 && made.length === 0 && <p className="meta">Nenhuma denúncia envolvendo este cliente.</p>}
+        {against.map(r => (
+          <button key={r.id} className="link" style={{ textAlign: 'left' }} onClick={() => onOpenReport(r.id)}>
+            Recebeu: {(REPORT_REASONS.find(([k]) => k === r.reason) || [, r.reason])[1]} ({fmtDate(r.createdAt)}){r.status === 'resolvida' ? ' · resolvida' : ''}
+          </button>
+        ))}
+        {made.map(r => (
+          <button key={r.id} className="link" style={{ textAlign: 'left', color: 'var(--muted)' }} onClick={() => onOpenReport(r.id)}>
+            Fez: contra {nameOf(r.targetUid)} ({fmtDate(r.createdAt)})
+          </button>
+        ))}
+      </div>
+
+      <div className="detail-sec">
+        <h3>Conta</h3>
+        {c.suspended ? (
+          <>
+            <p className="meta">Suspenso em {fmtDate(c.suspendedAt)}{c.suspendedNote ? ` · motivo: ${c.suspendedNote}` : ''}</p>
+            <p className="hint">Enquanto suspenso, o cliente não faz pedidos nem manda mensagens.</p>
+            <button className="btn primary sm" style={{ justifySelf: 'start' }} disabled={busy} onClick={reactivate}><Play size={16} /> Reativar cliente</button>
+          </>
+        ) : (
+          <>
+            <label className="field" style={{ marginBottom: 10 }}>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>Motivo <span className="hint">(o cliente vê esse texto)</span></span>
+              <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Ex.: mensagens ofensivas a prestadores" style={{ minHeight: 70 }} />
+            </label>
+            <p className="hint" style={{ marginBottom: 8 }}>Suspender impede novos pedidos e mensagens{open.length ? ` e cancela ${open.length} pedido(s) em aberto` : ''}. Dá para reativar depois.</p>
+            <button className="btn soft sm" style={{ justifySelf: 'start' }} disabled={busy} onClick={suspend}><Pause size={16} /> Suspender cliente</button>
+          </>
+        )}
+        {msg && <p className="form-msg ok" role="status">{msg}</p>}
       </div>
     </aside>
   )
