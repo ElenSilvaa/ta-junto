@@ -14,10 +14,6 @@ import { byGroup, catClass } from '../config/categories'
 import { PLANS, planById, priceLabel } from '../config/plans'
 import { Logo, Icon, TopBar } from '../components/ui'
 
-// Login com Google desligado por enquanto. Para religar: true (e confirme o domínio em
-// Firebase → Authentication → Configurações → Domínios autorizados).
-const GOOGLE_LOGIN = false
-
 const GoogleG = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
     <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -74,10 +70,8 @@ export function SignIn() {
         <button role="tab" className="chip" aria-pressed={mode === 'entrar'} onClick={() => { setMode('entrar'); setErr('') }}>Já tenho conta</button>
       </div>
 
-      {GOOGLE_LOGIN && <>
-        <button className="btn soft" disabled={busy} onClick={() => run(signInGoogle)}><GoogleG /> Continuar com Google</button>
-        <div className="divider"><span>ou com e-mail</span></div>
-      </>}
+      <button className="btn soft" disabled={busy} onClick={() => run(signInGoogle)}><GoogleG /> Continuar com Google</button>
+      <div className="divider"><span>ou com e-mail</span></div>
 
       <form onSubmit={submit}>
         {mode === 'criar' && (
