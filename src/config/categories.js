@@ -90,6 +90,7 @@ export const CATEGORIES = [
   { id: 'marketing', name: 'Marketing digital', icon: 'Megaphone', group: 'profissionais' },
   { id: 'contabilidade', name: 'Contabilidade', icon: 'Calculator', group: 'profissionais' },
   { id: 'consultoria', name: 'Consultoria', icon: 'Briefcase', group: 'profissionais' },
+  { id: 'imoveis', name: 'Imobiliária e corretor', icon: 'Building2', group: 'profissionais' },
   { id: 'advocacia', name: 'Advocacia', icon: 'Scale', group: 'profissionais' },
   { id: 'costura', name: 'Costureira', icon: 'Shirt', group: 'profissionais' },
 
