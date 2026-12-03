@@ -9,3 +9,9 @@ export const LEGAL = {
   email: 'elensilvadesign@gmail.com', // e-mail de contato para dúvidas e pedidos sobre dados pessoais (obrigatório antes de abrir ao público)
   atualizadoEm: '2 de dezembro de 2026'
 }
+
+// Redes sociais do app
+export const SOCIAL = {
+  instagram: 'https://instagram.com/tajuntoapp',
+  instagramUser: '@tajuntoapp'
+}

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
-import { Send, Search, Briefcase, ShieldCheck, Heart, MoreVertical, Flag, Ban } from 'lucide-react'
+import { Send, Search, Briefcase, ShieldCheck, Heart, MoreVertical, Flag, Ban, Instagram } from 'lucide-react'
 import { ReportDialog } from '../components/Report'
 import { useStore, proById } from '../store'
 import { Logo, TopBar, Avatar, Empty, ProCard } from '../components/ui'
 import { useAuth, toCard, initialsOf, errorText } from '../auth'
 import { planById } from '../config/plans'
 import { PushCard } from '../components/PushCard'
-import { LEGAL } from '../config/legal'
+import { LEGAL, SOCIAL } from '../config/legal'
 import { timeAgo } from '../store'
 import { useConversations, useConversation, useMessages, sendMessage, markRead, isUnreadConv, setConversationBlocked } from '../data/live'
 
@@ -33,6 +33,10 @@ export function Welcome() {
           <span><b>Sou prestador de serviço</b><small>Cadastre-se grátis e receba pedidos</small></span>
         </button>
         <button className="link" style={{ color: 'var(--lima)', textAlign: 'center', fontSize: 15, minHeight: 44 }} onClick={() => nav('/entrar?modo=entrar')}>Já tenho conta · Entrar</button>
+        <a className="link" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer"
+          style={{ color: 'var(--creme)', opacity: 0.8, fontSize: 14, display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'center', minHeight: 40 }}>
+          <Instagram size={16} /> Siga {SOCIAL.instagramUser}
+        </a>
       </div>
     </main>
   )
@@ -248,6 +252,9 @@ export function Account() {
       )}
 
       <section className="section stack">
+        <a className="btn soft" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">
+          <Instagram size={18} /> Siga o TÁ JUNTO no Instagram
+        </a>
         {user
           ? <button className="btn soft" onClick={async () => { await logout(); setRole(null); nav('/', { replace: true }) }}>Sair da conta</button>
           : <button className="btn soft" onClick={() => { setRole(null); nav('/', { replace: true }) }}>Voltar para a tela inicial</button>}
