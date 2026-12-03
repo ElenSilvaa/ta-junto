@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { collection, doc, getDoc, onSnapshot, orderBy, query, updateDoc, where, serverTimestamp, arrayUnion, arrayRemove } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, updateDoc, where, serverTimestamp, arrayUnion, arrayRemove } from 'firebase/firestore'
+import { REPORT_REASONS } from '../data/live'
 import { ShieldCheck, Award, Check, X, Pause, Play, Search, ArrowLeft, Phone, MapPin, FileText, LogOut } from 'lucide-react'
 import { db } from '../firebase'
 import { useAuth, errorText, initialsOf } from '../auth'
@@ -17,6 +18,7 @@ const fmtDoc = (t, n = '') => t === 'CPF'
   : n.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
 
 const TABS = [
+  ['denuncias', 'Denúncias'],
   ['pendente', 'Em análise'],
   ['plano', 'Pedidos de plano'],
   ['aprovado', 'Aprovados'],
@@ -30,6 +32,8 @@ export function Admin() {
   const { user, isAdmin, adminChecked, loading, logout } = useAuth()
   const [pros, setPros] = useState([])
   const [clients, setClients] = useState([])
+  const [reports, setReports] = useState([])
+  const [openReport, setOpenReport] = useState(null)
   const [tab, setTab] = useState('pendente')
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(null)
@@ -39,19 +43,21 @@ export function Admin() {
     if (!isAdmin) return
     const offs = [
       onSnapshot(query(collection(db, 'pros'), orderBy('createdAt', 'desc')), s => setPros(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => setErr(errorText(e))),
-      onSnapshot(query(collection(db, 'users'), where('role', '==', 'cliente')), s => setClients(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => setErr(errorText(e)))
+      onSnapshot(query(collection(db, 'users'), where('role', '==', 'cliente')), s => setClients(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => setErr(errorText(e))),
+      onSnapshot(query(collection(db, 'reports'), orderBy('createdAt', 'desc')), s => setReports(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => {})
     ]
     return () => offs.forEach(f => f())
   }, [isAdmin])
 
   const counts = useMemo(() => ({
+    denuncias: reports.filter(r => r.status !== 'resolvida').length,
     pendente: pros.filter(p => p.status === 'pendente').length,
     plano: pros.filter(p => p.planRequested && p.planRequested !== p.plan).length,
     aprovado: pros.filter(p => p.status === 'aprovado').length,
     rejeitado: pros.filter(p => p.status === 'rejeitado').length,
     suspenso: pros.filter(p => p.status === 'suspenso').length,
     clientes: clients.length
-  }), [pros, clients])
+  }), [pros, clients, reports])
 
   const mrr = pros.filter(p => p.status === 'aprovado').reduce((s, p) => s + planById(p.plan).price, 0)
 
@@ -71,7 +77,8 @@ export function Admin() {
 
   const term = q.trim().toLowerCase()
   const match = x => !term || `${x.name} ${x.email || ''} ${x.bairro || ''} ${x.headline || ''}`.toLowerCase().includes(term)
-  const list = tab === 'clientes' ? clients.filter(match)
+  const nameOf = uid => pros.find(p => p.id === uid)?.name || clients.find(c => c.id === uid)?.name || 'Conta excluída ou sem perfil'
+  const list = tab === 'denuncias' ? reports : tab === 'clientes' ? clients.filter(match)
     : tab === 'plano' ? pros.filter(p => p.planRequested && p.planRequested !== p.plan).filter(match)
       : pros.filter(p => p.status === tab).filter(match)
   const open = pros.find(p => p.id === openId)
@@ -88,6 +95,7 @@ export function Admin() {
 
       <div className="admin-body">
         <div className="kpis">
+          {counts.denuncias > 0 && <div style={{ background: 'var(--coral-soft)' }}><b style={{ color: '#b8391b' }}>{counts.denuncias}</b><small>denúncias abertas</small></div>}
           <div><b>{counts.pendente}</b><small>esperando análise</small></div>
           <div><b>{counts.plano}</b><small>pedidos de plano</small></div>
           <div><b>{counts.aprovado}</b><small>prestadores ativos</small></div>
@@ -99,7 +107,7 @@ export function Admin() {
         <div className="admin-tools">
           <div className="chips" role="tablist" style={{ margin: 0, padding: 0, flexWrap: 'wrap' }}>
             {TABS.map(([k, l]) => (
-              <button key={k} role="tab" className="chip" aria-pressed={tab === k} onClick={() => { setTab(k); setOpenId(null) }}>{l} ({counts[k]})</button>
+              <button key={k} role="tab" className="chip" aria-pressed={tab === k} onClick={() => { setTab(k); setOpenId(null); setOpenReport(null) }}>{l} ({counts[k]})</button>
             ))}
           </div>
           <label className="search" style={{ minHeight: 44, boxShadow: 'none', border: '1.5px solid var(--line)' }}>
@@ -108,10 +116,21 @@ export function Admin() {
           </label>
         </div>
 
-        <div className={`admin-grid${open ? ' has-detail' : ''}`}>
+        <div className={`admin-grid${open || (tab === 'denuncias' && openReport) ? ' has-detail' : ''}`}>
           <div className="admin-list">
             {list.length === 0 && <p className="hint" style={{ padding: 24, textAlign: 'center' }}>Nada por aqui.</p>}
-            {tab === 'clientes'
+            {tab === 'denuncias'
+              ? list.map(r => (
+                <button key={r.id} className={`admin-row${openReport === r.id ? ' on' : ''}`} onClick={() => setOpenReport(r.id)}>
+                  <span className="avatar" style={{ background: r.status === 'resolvida' ? 'var(--muted)' : 'var(--coral)' }}>!</span>
+                  <div style={{ flex: 1, textAlign: 'left' }}>
+                    <b>{nameOf(r.targetUid)}</b>
+                    <div className="meta">{(REPORT_REASONS.find(([k]) => k === r.reason) || [, r.reason])[1]} · {r.targetType === 'conversa' ? 'conversa' : 'perfil'} · {fmtDate(r.createdAt)}</div>
+                  </div>
+                  <span className={`badge ${r.status === 'resolvida' ? 'ok' : 'coral'}`}>{r.status === 'resolvida' ? 'Resolvida' : 'Aberta'}</span>
+                </button>
+              ))
+              : tab === 'clientes'
               ? list.map(c => (
                 <div key={c.id} className="admin-row">
                   <span className="avatar" style={{ background: 'var(--coral)' }}>{initialsOf(c.name)}</span>
@@ -136,7 +155,11 @@ export function Admin() {
                 )
               })}
           </div>
-          {open && <ProDetail key={open.id} p={open} onClose={() => setOpenId(null)} />}
+          {tab !== 'denuncias' && open && <ProDetail key={open.id} p={open} onClose={() => setOpenId(null)} />}
+          {tab === 'denuncias' && openReport && reports.find(r => r.id === openReport) && (
+            <ReportDetail key={openReport} r={reports.find(r => r.id === openReport)} nameOf={nameOf} pro={pros.find(p => p.id === reports.find(r => r.id === openReport).targetUid)}
+              onClose={() => setOpenReport(null)} onOpenPro={p => { setTab(p.status); setOpenReport(null); setOpenId(p.id) }} />
+          )}
         </div>
       </div>
     </div>
@@ -247,6 +270,61 @@ function ProDetail({ p, onClose }) {
       </div>
 
       {msg && <p className="form-msg ok" role="status">{msg}</p>}
+    </aside>
+  )
+}
+
+function ReportDetail({ r, nameOf, pro, onClose, onOpenPro }) {
+  const [msgs, setMsgs] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    if (!r.convId) return
+    getDocs(query(collection(db, 'conversations', r.convId, 'messages'), orderBy('at', 'desc'), limit(60)))
+      .then(s => setMsgs(s.docs.map(d => ({ id: d.id, ...d.data() })).reverse()))
+      .catch(() => setMsgs([]))
+  }, [r.convId])
+  const act = async (fn, ok) => { setBusy(true); setMsg(''); try { await fn(); setMsg(ok) } catch (e) { setMsg(errorText(e)) } finally { setBusy(false) } }
+  const reason = (REPORT_REASONS.find(([k]) => k === r.reason) || [, r.reason])[1]
+
+  return (
+    <aside className="admin-detail" aria-label="Denúncia">
+      <button className="link" onClick={onClose} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 12 }}><ArrowLeft size={16} /> Voltar para a lista</button>
+      <h2>{reason}</h2>
+      <p className="meta">{fmtDate(r.createdAt)} · {r.status === 'resolvida' ? 'resolvida' : 'aberta'}</p>
+      <div className="detail-sec">
+        <h3>Quem foi denunciado</h3>
+        <p><b>{nameOf(r.targetUid)}</b> {pro ? '(prestador)' : '(cliente)'} · denúncia de {r.targetType}</p>
+        {pro && <p className="meta">Status do prestador: {(STATUS_PRO[pro.status] || [pro.status])[0]}</p>}
+        <h3 style={{ marginTop: 8 }}>Quem denunciou</h3>
+        <p>{nameOf(r.reporterId)}</p>
+        {r.details && <><h3 style={{ marginTop: 8 }}>Relato</h3><p style={{ fontSize: 14, whiteSpace: 'pre-wrap' }}>{r.details}</p></>}
+      </div>
+      {r.convId && (
+        <div className="detail-sec">
+          <h3>Mensagens da conversa</h3>
+          {msgs === null ? <p className="meta">Carregando…</p> : msgs.length === 0 ? <p className="meta">Sem mensagens.</p> : (
+            <div style={{ display: 'grid', gap: 6, maxHeight: 320, overflow: 'auto' }}>
+              {msgs.map(m => (
+                <div key={m.id} style={{ fontSize: 13, background: m.from === r.targetUid ? 'var(--coral-soft)' : 'var(--indigo-soft)', borderRadius: 10, padding: '6px 10px' }}>
+                  <b>{nameOf(m.from)}:</b> {m.text}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="detail-sec">
+        <h3>Ações</h3>
+        <div className="btn-row" style={{ flexWrap: 'wrap' }}>
+          {r.status !== 'resolvida'
+            ? <button className="btn primary sm" disabled={busy} onClick={() => act(() => updateDoc(doc(db, 'reports', r.id), { status: 'resolvida', resolvedAt: serverTimestamp() }), 'Denúncia marcada como resolvida')}><Check size={16} /> Marcar como resolvida</button>
+            : <button className="btn soft sm" disabled={busy} onClick={() => act(() => updateDoc(doc(db, 'reports', r.id), { status: 'aberta' }), 'Denúncia reaberta')}>Reabrir</button>}
+          {pro && pro.status !== 'suspenso' && <button className="btn soft sm" disabled={busy} onClick={() => act(() => updateDoc(doc(db, 'pros', pro.id), { status: 'suspenso', reviewedAt: serverTimestamp() }), 'Prestador suspenso')}><Pause size={16} /> Suspender prestador</button>}
+          {pro && <button className="btn soft sm" onClick={() => onOpenPro(pro)}>Abrir cadastro</button>}
+        </div>
+        {msg && <p className="form-msg ok" role="status" style={{ marginTop: 10 }}>{msg}</p>}
+      </div>
     </aside>
   )
 }

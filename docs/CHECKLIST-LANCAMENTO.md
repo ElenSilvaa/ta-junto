@@ -21,7 +21,7 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 3. 🟠 **Avisos de pedido novo, orçamento, aceite e mensagem** — código pronto (push pelo Firebase + função no Netlify). **Falta configurar** a chave Web Push e a conta de serviço (passo a passo no README).
 4. ✅ **Ícone final do app** — símbolo do aperto de mão em `marketing/logo`; ícones do app gerados com `node scripts/make-icons.mjs`.
 5. **Tirar os perfis de exemplo** — antes disso, aprovar os primeiros prestadores reais (meta: 10 a 20 em Cajamar, em categorias diferentes).
-6. **Denunciar e bloquear** — botão para o cliente ou o prestador denunciar uma conversa ou perfil, e a denúncia aparecer no backoffice.
+6. ✅ **Denunciar e bloquear** — botão para o cliente ou o prestador denunciar uma conversa ou perfil, e a denúncia aparecer no backoffice.
 7. **Teste fechado (beta)** — 5 prestadores e 5 clientes reais usando por 1 a 2 semanas, com um grupo de WhatsApp para coletar problemas.
 
 ## 🟡 Logo depois do lançamento

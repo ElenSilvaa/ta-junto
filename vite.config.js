@@ -11,7 +11,7 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: null, // o registro é feito em src/main.jsx (com atualização automática)
       includeAssets: ['favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png', 'badge-96.png'],
       injectManifest: { maximumFileSizeToCacheInBytes: 3 * 1024 * 1024 },
       manifest: {

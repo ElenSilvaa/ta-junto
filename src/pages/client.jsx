@@ -9,6 +9,7 @@ import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, 
 import { useAuth, errorText } from '../auth'
 import { PushCard } from '../components/PushCard'
 import { PortfolioGallery } from '../components/Photos'
+import { ReportDialog } from '../components/Report'
 
 const STATUS = {
   aberto: ['Aguardando orçamentos', 'coral'],
@@ -177,10 +178,12 @@ export function ProProfile() {
   const nav = useNavigate()
   const { state, toggleFav } = useStore()
   const { user } = useAuth()
+  const [reporting, setReporting] = useState(false)
   const pro = proById(id)
   if (!pro) return <main className="screen"><TopBar title="Profissional" /><Empty title="Profissional não encontrado" /></main>
   const fav = state.favorites.includes(pro.id)
   const isMe = user?.uid === pro.id
+  const canReport = pro.real && user && !isMe
 
   return (
     <main className="screen no-tabs">
@@ -242,6 +245,9 @@ export function ProProfile() {
           ))}
         </div>
       </section>
+
+      {canReport && <p style={{ textAlign: 'center', marginTop: 20 }}><button className="link" style={{ color: 'var(--muted)', fontWeight: 500 }} onClick={() => setReporting(true)}>Denunciar este perfil</button></p>}
+      {reporting && <ReportDialog targetUid={pro.id} targetType="perfil" targetName={pro.name} onClose={() => setReporting(false)} />}
 
       <div className="sticky-cta">
         {!pro.real

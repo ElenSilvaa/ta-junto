@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react'
 import {
   collection, doc, query, where, orderBy, onSnapshot, writeBatch, serverTimestamp,
-  increment, updateDoc, setDoc, limit, getDocs, deleteDoc
+  increment, updateDoc, setDoc, limit, getDocs, deleteDoc, arrayUnion, arrayRemove
 } from 'firebase/firestore'
 import { db, auth } from '../firebase'
 import { notify } from '../push'
@@ -236,4 +236,28 @@ export async function deleteMyData() {
   for (const path of [`prosPrivate/${uid}`, `pros/${uid}`, `users/${uid}`]) {
     await deleteDoc(doc(db, path)).catch(() => {})
   }
+}
+
+/* ---------------- Denúncias e bloqueio ---------------- */
+
+export const REPORT_REASONS = [
+  ['golpe', 'Golpe ou cobrança suspeita'],
+  ['ofensa', 'Ofensa, assédio ou ameaça'],
+  ['falso', 'Perfil falso ou enganoso'],
+  ['servico', 'Serviço não realizado ou mal feito'],
+  ['outro', 'Outro motivo']
+]
+
+// Cria uma denúncia. Só a equipe (backoffice) consegue ler.
+export function createReport({ targetUid, targetType, convId = null, reason, details = '' }) {
+  return setDoc(doc(collection(db, 'reports')), {
+    reporterId: auth.currentUser.uid, targetUid, targetType, convId,
+    reason, details: details.trim().slice(0, 500), status: 'aberta', createdAt: serverTimestamp()
+  })
+}
+
+// Bloqueia (ou desbloqueia) uma conversa: ninguém manda mais mensagem enquanto estiver bloqueada.
+export function setConversationBlocked(convId, blocked) {
+  const uid = auth.currentUser.uid
+  return updateDoc(doc(db, 'conversations', convId), { blockedBy: blocked ? arrayUnion(uid) : arrayRemove(uid) })
 }

@@ -178,22 +178,42 @@ service cloud.firestore {
 
       allow update: if signedIn() && uid() in resource.data.members
         && request.resource.data.members == resource.data.members
-        && onlyChanges(['lastText', 'lastAt', 'lastFrom', 'readBy', 'clientName', 'proName'])
-        && (request.resource.data.lastFrom == resource.data.lastFrom || request.resource.data.lastFrom == uid());
+        && onlyChanges(['lastText', 'lastAt', 'lastFrom', 'readBy', 'clientName', 'proName', 'blockedBy'])
+        && (request.resource.data.lastFrom == resource.data.lastFrom || request.resource.data.lastFrom == uid())
+        // bloqueio: cada pessoa só coloca ou tira o próprio nome da lista
+        && request.resource.data.get('blockedBy', []).toSet().difference(resource.data.get('blockedBy', []).toSet()).hasOnly([uid()])
+        && resource.data.get('blockedBy', []).toSet().difference(request.resource.data.get('blockedBy', []).toSet()).hasOnly([uid()]);
 
       allow delete: if isAdmin();
 
       match /messages/{mid} {
-        allow read: if signedIn()
-          && uid() in get(/databases/$(database)/documents/conversations/$(cid)).data.members;
+        // a equipe pode ler para analisar denúncias
+        allow read: if isAdmin() || (signedIn()
+          && uid() in get(/databases/$(database)/documents/conversations/$(cid)).data.members);
         allow create: if signedIn()
           && uid() in getAfter(/databases/$(database)/documents/conversations/$(cid)).data.members
+          // conversa bloqueada não recebe mensagens
+          && getAfter(/databases/$(database)/documents/conversations/$(cid)).data.get('blockedBy', []).size() == 0
           && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
           && request.resource.data.from == uid()
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000;
         allow update, delete: if false;
       }
+    }
+
+    // ---------- Denúncias ----------
+    // Qualquer pessoa logada denuncia; só a equipe lê e resolve.
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['reporterId', 'targetUid', 'targetType', 'convId', 'reason', 'details', 'status', 'createdAt'])
+        && request.resource.data.reporterId == uid()
+        && request.resource.data.targetUid is string && request.resource.data.targetUid != uid()
+        && request.resource.data.targetType in ['perfil', 'conversa']
+        && request.resource.data.reason in ['golpe', 'ofensa', 'falso', 'servico', 'outro']
+        && request.resource.data.details is string && request.resource.data.details.size() <= 500
+        && request.resource.data.status == 'aberta';
+      allow read, update, delete: if isAdmin();
     }
 
     // ---------- Códigos de aviso do celular (push) ----------

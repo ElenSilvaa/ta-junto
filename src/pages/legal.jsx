@@ -92,7 +92,7 @@ export function Privacy() {
         <li><b>Perfil de cliente:</b> bairro e, se você informar, celular/WhatsApp.</li>
         <li><b>Perfil de prestador:</b> nome, WhatsApp, bairro, raio de atendimento, categorias, descrição, serviços e preços, plano e selos.</li>
         <li><b>Documento do prestador:</b> CPF ou CNPJ, usado só para verificação.</li>
-        <li><b>Uso do app:</b> pedidos de orçamento, orçamentos, mensagens trocadas, favoritos e, se você ativar, o código do aparelho para receber avisos.</li>
+        <li><b>Uso do app:</b> pedidos de orçamento, orçamentos, mensagens trocadas, denúncias, bloqueios, favoritos e, se você ativar, o código do aparelho para receber avisos.</li>
       </ul>
 
       <h2>2. Para que usamos</h2>
@@ -108,7 +108,7 @@ export function Privacy() {
       <h2>3. Quem vê seus dados</h2>
       <ul>
         <li><b>Outros usuários:</b> veem só o necessário. O prestador vê o primeiro nome e a inicial do cliente, o bairro e o pedido. O cliente vê o perfil público do prestador. Telefone, e-mail e documento não aparecem no app.</li>
-        <li><b>Equipe {LEGAL.marca}:</b> acessa os cadastros para análise, suporte e segurança.</li>
+        <li><b>Equipe {LEGAL.marca}:</b> acessa os cadastros para análise, suporte e segurança e, quando há denúncia, lê a conversa denunciada para tomar providências.</li>
         <li><b>Fornecedores:</b> usamos o Google Firebase (contas, banco de dados e avisos), o Netlify (hospedagem do app) e a InfinitePay (pagamento dos planos). Eles tratam os dados seguindo nossas instruções e podem armazená-los fora do Brasil, com proteções adequadas.</li>
         <li>Não vendemos seus dados.</li>
       </ul>

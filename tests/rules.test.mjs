@@ -274,3 +274,33 @@ test('portfólio respeita o limite do plano (Free 5, Pro 10)', async () => {
   await assertSucceeds(updateDoc(doc(as('caio'), 'pros/caio'), { portfolio: many(10) }))
   await assertFails(updateDoc(doc(as('caio'), 'pros/caio'), { portfolio: many(11) }))
 })
+
+/* ---------------- Denúncias e bloqueio ---------------- */
+
+const report = (over = {}) => ({ reporterId: 'ana', targetUid: 'bia', targetType: 'perfil', convId: null, reason: 'golpe', details: 'x', status: 'aberta', createdAt: serverTimestamp(), ...over })
+
+test('pessoa denuncia outra; só a equipe lê a denúncia', async () => {
+  await assertSucceeds(setDoc(doc(as('ana'), 'reports/r1'), report()))
+  await assertFails(setDoc(doc(as('ana'), 'reports/r2'), report({ reporterId: 'caio' })))
+  await assertFails(setDoc(doc(as('ana'), 'reports/r3'), report({ targetUid: 'ana' })))
+  await assertFails(getDoc(doc(as('ana'), 'reports/r1')))
+  await assertFails(getDoc(doc(as('bia'), 'reports/r1')))
+  await assertSucceeds(getDoc(doc(as('eva'), 'reports/r1')))
+  await assertSucceeds(updateDoc(doc(as('eva'), 'reports/r1'), { status: 'resolvida' }))
+})
+
+test('conversa bloqueada não recebe mensagens; só quem bloqueou desbloqueia', async () => {
+  await sendMsg(as('ana'), 'ana', 'Oi', true)
+  await assertSucceeds(updateDoc(doc(as('ana'), 'conversations/ana_bia'), { blockedBy: ['ana'] }))
+  await assertFails(sendMsg(as('bia'), 'bia', 'Ei'))
+  await assertFails(sendMsg(as('ana'), 'ana', 'Ei'))
+  await assertFails(updateDoc(doc(as('bia'), 'conversations/ana_bia'), { blockedBy: [] }))
+  await assertSucceeds(updateDoc(doc(as('ana'), 'conversations/ana_bia'), { blockedBy: [] }))
+  await assertSucceeds(sendMsg(as('bia'), 'bia', 'Voltou'))
+})
+
+test('equipe lê mensagens de conversa denunciada; outros não', async () => {
+  await sendMsg(as('ana'), 'ana', 'Oi', true)
+  await assertSucceeds(getDocs(collection(as('eva'), 'conversations/ana_bia/messages')))
+  await assertFails(getDocs(collection(as('caio'), 'conversations/ana_bia/messages')))
+})

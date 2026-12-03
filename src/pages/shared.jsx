@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
-import { Send, Search, Briefcase, ShieldCheck, Heart } from 'lucide-react'
+import { Send, Search, Briefcase, ShieldCheck, Heart, MoreVertical, Flag, Ban } from 'lucide-react'
+import { ReportDialog } from '../components/Report'
 import { useStore, proById } from '../store'
 import { Logo, TopBar, Avatar, Empty, ProCard } from '../components/ui'
 import { useAuth, toCard, initialsOf, errorText } from '../auth'
 import { planById } from '../config/plans'
 import { PushCard } from '../components/PushCard'
 import { timeAgo } from '../store'
-import { useConversations, useConversation, useMessages, sendMessage, markRead, isUnreadConv } from '../data/live'
+import { useConversations, useConversation, useMessages, sendMessage, markRead, isUnreadConv, setConversationBlocked } from '../data/live'
 
 const personAvatar = (name, color = '#FF633F') => ({ name, initials: initialsOf(name), color })
 
@@ -94,6 +95,8 @@ export function Chat() {
   const { user, profile } = useAuth()
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
+  const [menu, setMenu] = useState(false)
+  const [report, setReport] = useState(false)
   const end = useRef(null)
   const conv = useConversation(id)
   const isMember = !!conv && conv.members?.includes(user?.uid)
@@ -121,6 +124,8 @@ export function Chat() {
   if (!conv && !canStart) return <main className="screen no-tabs"><TopBar title="Conversa" /><Empty title="Conversa não encontrada" /></main>
 
   const otherName = iAmPro ? conv?.clientName : (conv?.proName || pro?.name)
+  const blockedByMe = !!conv?.blockedBy?.includes(user.uid)
+  const blockedByOther = !!conv?.blockedBy?.some(u => u !== user.uid)
   const other = iAmPro ? personAvatar(otherName) : (pro || personAvatar(otherName, '#302B78'))
 
   const send = async e => {
@@ -139,7 +144,10 @@ export function Chat() {
 
   return (
     <main className="screen no-tabs">
-      <TopBar title={otherName || 'Conversa'} right={!iAmPro && pro && <button className="icon-btn ghost" aria-label="Ver perfil" onClick={() => nav(`/profissional/${proId}`)}><Avatar pro={other} /></button>} />
+      <TopBar title={otherName || 'Conversa'} right={<>
+        {!iAmPro && pro && <button className="icon-btn ghost" aria-label="Ver perfil" onClick={() => nav(`/profissional/${proId}`)}><Avatar pro={other} /></button>}
+        {conv && <button className="icon-btn ghost" aria-label="Mais opções" onClick={() => setMenu(true)}><MoreVertical size={20} /></button>}
+      </>} />
       <p className="hint" style={{ textAlign: 'center', display: 'flex', gap: 6, justifyContent: 'center', alignItems: 'center', margin: '4px 0 14px' }}>
         <ShieldCheck size={14} /> Combine tudo por aqui para ficar registrado.
       </p>
@@ -157,10 +165,31 @@ export function Chat() {
         {err && <p className="form-msg err">{err}</p>}
         <div ref={end} />
       </div>
-      <form className="composer" onSubmit={send}>
-        <input value={text} onChange={e => setText(e.target.value)} placeholder="Escreva uma mensagem" aria-label="Mensagem" maxLength={1000} />
-        <button aria-label="Enviar" disabled={!text.trim()}><Send size={20} /></button>
-      </form>
+      {blockedByMe
+        ? <div className="blocked-note">Você bloqueou esta conversa. <button className="link" onClick={() => setConversationBlocked(conv.id, false)}>Desbloquear</button></div>
+        : blockedByOther
+          ? <div className="blocked-note">Esta conversa foi encerrada pela outra pessoa.</div>
+          : (
+            <form className="composer" onSubmit={send}>
+              <input value={text} onChange={e => setText(e.target.value)} placeholder="Escreva uma mensagem" aria-label="Mensagem" maxLength={1000} />
+              <button aria-label="Enviar" disabled={!text.trim()}><Send size={20} /></button>
+            </form>
+          )}
+      {menu && (
+        <div className="sheet-backdrop" onClick={() => setMenu(false)}>
+          <div className="sheet" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Opções da conversa">
+            <div className="menu-list">
+              <button onClick={() => { setMenu(false); setReport(true) }}><Flag size={18} color="var(--coral)" /> Denunciar conversa</button>
+              <button className={blockedByMe ? '' : 'danger'} onClick={async () => { setMenu(false); await setConversationBlocked(conv.id, !blockedByMe).catch(e2 => setErr(errorText(e2))) }}>
+                <Ban size={18} /> {blockedByMe ? 'Desbloquear conversa' : 'Bloquear conversa'}
+              </button>
+              <button onClick={() => setMenu(false)}>Cancelar</button>
+            </div>
+            {!blockedByMe && <p className="hint" style={{ marginTop: 10 }}>Ao bloquear, ninguém consegue mandar mensagem nesta conversa até você desbloquear.</p>}
+          </div>
+        </div>
+      )}
+      {report && <ReportDialog targetUid={iAmPro ? conv.clientId : conv.proId} targetType="conversa" convId={conv.id} targetName={otherName} onClose={() => setReport(false)} />}
     </main>
   )
 }

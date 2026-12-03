@@ -360,3 +360,19 @@ img.avatar { object-fit: cover; background: var(--creme-2); padding: 0; }
 .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; display: grid; place-items: center; }
 .lb-nav.prev { left: 10px; } .lb-nav.next { right: 10px; }
 .lb-count { position: absolute; bottom: calc(16px + var(--badge-space)); left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; }
+
+/* Aviso de versão nova */
+.update-toast {
+  position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 60;
+  background: var(--indigo); color: var(--creme); border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 500;
+  display: flex; gap: 10px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: calc(100% - 24px);
+}
+.update-toast button { border: 0; border-radius: 999px; background: var(--lima); color: var(--indigo); font-weight: 700; padding: 6px 12px; min-height: 32px; }
+
+/* Janela que sobe de baixo (denúncia, menus) */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(20, 18, 40, .55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--creme); width: 100%; max-width: 480px; max-height: 92dvh; overflow: auto; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + var(--badge-space) + env(safe-area-inset-bottom)); }
+.menu-list { display: grid; gap: 4px; }
+.menu-list button { display: flex; gap: 12px; align-items: center; width: 100%; border: 0; background: var(--white); border-radius: var(--r-md); padding: 14px; min-height: 52px; font-weight: 500; text-align: left; }
+.menu-list button.danger { color: #b8391b; }
+.blocked-note { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--creme); border-top: 1px solid var(--line); padding: 12px 16px calc(12px + var(--badge-space) + env(safe-area-inset-bottom)); text-align: center; font-size: 14px; color: var(--muted); }
