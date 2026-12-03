@@ -8,7 +8,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 // Qualquer rota do app abre o index.html (o React Router cuida do resto)
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/\.netlify\//, /^\/__/] }))
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//, /^\/__/] }))
 
 // Aviso chegando do servidor (Firebase Cloud Messaging, mensagem só com "data")
 self.addEventListener('push', event => {

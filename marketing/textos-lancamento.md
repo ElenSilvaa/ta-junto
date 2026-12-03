@@ -1,6 +1,6 @@
 # Textos de lançamento — TÁ JUNTO
 
-Link: https://ta-junto.netlify.app
+Link: https://ta-junto.pages.dev
 
 Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama os clientes, quando já houver uns 10 a 20 profissionais aprovados.
 
@@ -20,7 +20,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 >
 > Você trabalha por conta ou conhece alguém que trabalha? Me ajuda compartilhando 🙏
 >
-> 👉 ta-junto.netlify.app
+> 👉 ta-junto.pages.dev
 >
 > Precisou? Tá junto.
 
@@ -38,7 +38,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 >
 > Os primeiros profissionais aprovados vão aparecer primeiro quando os clientes chegarem. 😉
 >
-> 👉 Link na bio: ta-junto.netlify.app
+> 👉 Link na bio: ta-junto.pages.dev
 >
 > #TaJunto #Cajamar #CajamarSP #Jordanesia #Polvilho #Autonomos #Prestadores #ServicosCajamar #TrabalheComOQueVoceSabe
 
@@ -52,7 +52,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 
 - **Tela 1:** “Você trabalha por conta em Cajamar?” 👀
 - **Tela 2:** “Chegou a TÁ JUNTO: clientes da região pedem orçamento e você recebe no celular.” + ícones de categorias
-- **Tela 3:** “Cadastro grátis 👇” + figurinha de link para **ta-junto.netlify.app**
+- **Tela 3:** “Cadastro grátis 👇” + figurinha de link para **ta-junto.pages.dev**
 
 ### 4. Mensagem direta no WhatsApp (para profissionais que você conhece)
 
@@ -62,7 +62,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 >
 > O cadastro é grátis e rápido. Os clientes pedem orçamento pelo app e você recebe um aviso no celular. Topa ser um dos primeiros?
 >
-> 👉 ta-junto.netlify.app
+> 👉 ta-junto.pages.dev
 >
 > Qualquer dúvida, me chama aqui!
 
@@ -71,7 +71,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 > 📣 **Profissionais de Cajamar!**
 > Eletricista, encanador, diarista, manicure, babá, professor, jardineiro, técnico…
 > Cadastre seu serviço **grátis** na TÁ JUNTO e receba pedidos de clientes da sua região direto no celular.
-> 👉 ta-junto.netlify.app
+> 👉 ta-junto.pages.dev
 
 ---
 
@@ -89,7 +89,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 > ✅ Orçamentos sem compromisso
 > ✅ Tudo combinado pelo app, fica registrado
 >
-> 👉 ta-junto.netlify.app
+> 👉 ta-junto.pages.dev
 >
 > #TaJunto #Cajamar #CajamarSP #ServicosCajamar
 
@@ -97,7 +97,7 @@ Estratégia: **Fase 1** (1 a 2 semanas) chama os prestadores. **Fase 2** chama o
 
 > Gente, precisando de algum serviço em casa? 🏠
 > Tem um app novo aqui de Cajamar, a **TÁ JUNTO**: você descreve o que precisa e os profissionais da região mandam orçamento. É grátis!
-> 👉 ta-junto.netlify.app
+> 👉 ta-junto.pages.dev
 
 ---
 

@@ -2,7 +2,7 @@
 
 Marketplace de serviços que conecta quem precisa de um serviço a profissionais autônomos. Começa em Cajamar (SP).
 
-App publicado em https://ta-junto.netlify.app. Pode ser instalado no celular como app (PWA).
+App publicado em https://ta-junto.pages.dev (Cloudflare Pages). O endereço antigo, ta-junto.netlify.app, ficou parado em 03/12/2026 porque a cota grátis do Netlify acabou. Pode ser instalado no celular como app (PWA).
 
 ## Rodar no computador
 
@@ -15,11 +15,12 @@ npm run dev
 
 Abra http://localhost:5173. Para ver como celular, use o modo de dispositivo do navegador (F12).
 
-## Publicar no Netlify (grátis)
+## Publicar no Cloudflare Pages (grátis)
 
-1. Suba esta pasta para um repositório no GitHub.
-2. No Netlify: **Add new site → Import an existing project → GitHub** e escolha o repositório.
-3. O `netlify.toml` já define tudo: build `npm run build`, pasta `dist`, e o redirecionamento das rotas.
+1. Cloudflare → **Workers e Pages → Criar → Pages → Conectar ao Git** e escolha o repositório.
+2. Predefinição de framework: **Nenhuma**. Comando de build: `npm run build`. Pasta de saída: `dist`.
+3. Variáveis: `NODE_VERSION` = `20` e o segredo `FIREBASE_SERVICE_ACCOUNT` (veja *Avisos no celular*).
+4. Cada push na `main` publica sozinho. As rotas do app caem no `index.html` automaticamente, e `public/_headers` cuida do cache do service worker.
 
 ## O que já tem
 
@@ -43,12 +44,12 @@ Login (e-mail/senha e Google), cadastro de cliente, cadastro de prestador em 5 e
 
 Quando chega pedido novo, orçamento, aceite ou mensagem, a outra pessoa recebe um aviso no celular, mesmo com o app fechado (no iPhone, só com o app adicionado à Tela de Início).
 
-Como funciona: o app registra o aparelho em `pushTokens` e, depois de cada ação, chama a função `netlify/functions/notify.mjs`, que confere quem fez a ação e envia o aviso pelo Firebase Cloud Messaging (grátis).
+Como funciona: o app registra o aparelho em `pushTokens` e, depois de cada ação, chama a função `functions/api/notify.js` (Cloudflare Pages Function, endereço `/api/notify`), que confere quem fez a ação e envia o aviso pelo Firebase Cloud Messaging (grátis).
 
 Configuração (uma vez):
 1. Firebase → Configurações do projeto → **Cloud Messaging** → Certificados push da Web → **Gerar par de chaves**. Copie a chave pública para `VAPID_KEY` em `src/push.js`.
 2. Firebase → Configurações do projeto → **Contas de serviço** → **Gerar nova chave privada** (baixa um .json). **Não coloque esse arquivo no projeto.**
-3. Netlify → o projeto → Configuração → **Environment variables** → adicione `FIREBASE_SERVICE_ACCOUNT` com o conteúdo inteiro do .json (marque como segredo).
+3. Cloudflare → o projeto → **Configurações → Variáveis e segredos** → adicione o segredo `FIREBASE_SERVICE_ACCOUNT` com o conteúdo inteiro do .json (tipo **Secret**), em Produção.
 
 ## Termos e privacidade
 

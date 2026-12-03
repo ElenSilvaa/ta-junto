@@ -9,8 +9,8 @@ import { setupUpdates } from './updates'
 
 setupUpdates()
 
-// Fora do computador de desenvolvimento, deixa espaço para o selo do Netlify
-if (!/^(localhost|127.0.0.1)$/.test(location.hostname) || new URLSearchParams(location.search).has('selo')) {
+// No endereço antigo (Netlify), deixa espaço para o selo "Powered by Netlify"
+if (location.hostname.endsWith('netlify.app') || new URLSearchParams(location.search).has('selo')) {
   document.documentElement.classList.add('has-host-badge')
 }
 

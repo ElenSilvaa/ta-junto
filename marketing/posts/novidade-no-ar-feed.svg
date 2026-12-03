@@ -44,5 +44,5 @@
     <path d="M210 872 q 330 18 660 -6" stroke="#C7F36B" stroke-width="6" fill="none" stroke-linecap="round"/>
     <text x="540" y="925" font-family="DM Sans" font-weight="500" font-size="30" fill="#F7EBD8" opacity=".85">o app de serviços de Cajamar</text>
   </g>
-  <text x="540" y="1270" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="30" fill="#302B78" letter-spacing="1">link na bio · ta-junto.netlify.app</text>
+  <text x="540" y="1270" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="30" fill="#302B78" letter-spacing="1">link na bio · ta-junto.pages.dev</text>
 </svg>

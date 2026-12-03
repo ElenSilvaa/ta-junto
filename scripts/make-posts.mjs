@@ -100,8 +100,8 @@ function art(W, H, k, { cy, stories }) {
     <rect x="-380" y="-58" width="760" height="116" rx="58" fill="${k.botao.bg}"/>
     <text y="16" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="42" fill="${k.botao.fg}">${esc(k.botao.texto)}</text>
   </g>
-  <text x="${cx}" y="${H - 160}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="32" fill="${tinta}">ta-junto.netlify.app</text>`
-    : `<text x="${cx}" y="${H - 80}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="30" fill="${tinta}" letter-spacing="1">link na bio · ta-junto.netlify.app</text>`
+  <text x="${cx}" y="${H - 160}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="32" fill="${tinta}">ta-junto.pages.dev</text>`
+    : `<text x="${cx}" y="${H - 80}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="30" fill="${tinta}" letter-spacing="1">link na bio · ta-junto.pages.dev</text>`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${k.fundoBase || C.indigo}"/>

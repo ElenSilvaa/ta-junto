@@ -1,6 +1,6 @@
 // Avisos no celular (push) com Firebase Cloud Messaging.
 // O app guarda o código do aparelho em pushTokens/{código}; a função do Netlify
-// (netlify/functions/notify.mjs) é quem decide quem recebe cada aviso e envia.
+// (functions/api/notify.js, no Cloudflare) é quem decide quem recebe cada aviso e envia.
 import { getMessaging, getToken, deleteToken, isSupported } from 'firebase/messaging'
 import { doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore'
 import { app, auth, db } from './firebase'
@@ -47,7 +47,7 @@ export async function notify(type, payload) {
   try {
     const idToken = await auth.currentUser?.getIdToken()
     if (!idToken) return
-    await fetch('/.netlify/functions/notify', {
+    await fetch('/api/notify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
       body: JSON.stringify({ type, ...payload }),

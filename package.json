@@ -7,13 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test:notify": "node --test tests/notify.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-ta-junto \"node --test tests/rules.test.mjs\"",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-ta-junto",
     "dev:emulador": "vite --mode emulador --port 5174 --strictPort"
   },
   "dependencies": {
     "firebase": "^11.10.0",
-    "firebase-admin": "^13.10.0",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
