@@ -9,7 +9,7 @@ import {
   Hourglass, Inbox, Radar, CheckCircle2, Circle, Check
 } from 'lucide-react'
 import { ChevronLeft, Star, MapPin, BadgeCheck, Award, Home, Search, ClipboardList, MessageCircle, User, LayoutDashboard, Briefcase } from 'lucide-react'
-import { CATEGORIES, PROS } from '../data/mock'
+import { CATEGORIES } from '../config/categories'
 import { useConversations, isUnreadConv } from '../data/live'
 import { useAuth } from '../auth'
 
@@ -84,10 +84,10 @@ export function ProCard({ pro, onClick }) {
   )
 }
 
-// Todos os prestadores para a vitrine: reais aprovados + exemplos, Premium primeiro
+// Prestadores da vitrine: aprovados e disponíveis (Premium vem primeiro nas listas)
 export function useAllPros() {
   const { realPros } = useAuth()
-  return [...realPros.filter(p => p.available !== 'Pausado'), ...PROS]
+  return realPros.filter(p => p.available !== 'Pausado')
 }
 export const featuredFirst = list => [...list].sort((a, b) => (b.plan === 'premium') - (a.plan === 'premium'))
 

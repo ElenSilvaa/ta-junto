@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
-import { PROS } from './data/mock'
 import { REAL_PROS } from './auth'
 
 // Preferências guardadas no próprio aparelho: papel escolhido (cliente/prestador) e favoritos.
@@ -48,7 +47,7 @@ export function StoreProvider({ children }) {
 
 export const useStore = () => useContext(Ctx)
 
-export const proById = id => REAL_PROS.find(p => p.id === id) || PROS.find(p => p.id === id)
+export const proById = id => REAL_PROS.find(p => p.id === id)
 
 export const greeting = () => {
   const h = new Date().getHours()

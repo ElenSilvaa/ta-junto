@@ -120,7 +120,7 @@ export function Chat() {
   }
   if (conv === undefined) return <main className="screen no-tabs"><TopBar title="Conversa" /><div className="spinner" style={{ margin: '40px auto' }} /></main>
   // Conversa nova só pode ser aberta pelo próprio cliente, com um prestador real
-  const canStart = !conv && clientIdFromId === user.uid && pro?.real
+  const canStart = !conv && clientIdFromId === user.uid && !!pro
   if (!conv && !canStart) return <main className="screen no-tabs"><TopBar title="Conversa" /><Empty title="Conversa não encontrada" /></main>
 
   const otherName = iAmPro ? conv?.clientName : (conv?.proName || pro?.name)

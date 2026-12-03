@@ -2,7 +2,7 @@
 
 Marketplace de serviços que conecta quem precisa de um serviço a profissionais autônomos. Começa em Cajamar (SP).
 
-Versão **0.1 de demonstração**: roda inteira no navegador, com dados fictícios e sem servidor. Pode ser instalada no celular como app (PWA).
+App publicado em https://ta-junto.netlify.app. Pode ser instalado no celular como app (PWA).
 
 ## Rodar no computador
 
@@ -58,7 +58,8 @@ Páginas em `/termos` e `/privacidade` (`src/pages/legal.jsx`). Dados da empresa
 
 ```
 src/
-  data/mock.js         dados fictícios (categorias, profissionais, pedidos, conversas)
+  config/categories.js categorias e grupos de serviço
+  data/live.js         pedidos, orçamentos, conversas, denúncias (Firestore)
   store.jsx            estado do app (guardado no localStorage do aparelho)
   components/ui.jsx    logo, ícones, cartões, barra de abas
   pages/client.jsx     telas do cliente

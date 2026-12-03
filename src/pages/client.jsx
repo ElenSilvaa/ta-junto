@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Bell, Search as SearchIcon, Heart, MessageCircle, Clock, MapPin, ShieldCheck, Check, X } from 'lucide-react'
-import { CATEGORIES } from '../data/mock'
+import { CATEGORIES } from '../config/categories'
 import { POPULAR, byGroup, catClass, isNewCategory } from '../config/categories'
 import { useMyRequests, useRequest, useQuotes, createRequest, acceptQuote, cancelRequest, sendMessage, convId } from '../data/live'
 import { useStore, proById, money, timeAgo } from '../store'
@@ -65,10 +65,17 @@ export function ClientHome() {
       </section>
 
       <section className="section">
-        <div className="section-head"><h2>Perto de você em Cajamar</h2><Link to="/buscar">Ver todos</Link></div>
-        <div className="stack">
-          {near.map(p => <ProCard key={p.id} pro={p} onClick={() => nav(`/profissional/${p.id}`)} />)}
-        </div>
+        <div className="section-head"><h2>Perto de você em Cajamar</h2>{near.length > 0 && <Link to="/buscar">Ver todos</Link>}</div>
+        {near.length > 0
+          ? <div className="stack">{near.map(p => <ProCard key={p.id} pro={p} onClick={() => nav(`/profissional/${p.id}`)} />)}</div>
+          : (
+            <div className="card" style={{ display: 'grid', gap: 8 }}>
+              <b>Os primeiros profissionais de Cajamar estão chegando!</b>
+              <p className="meta" style={{ display: 'block' }}>Enquanto isso, faça um pedido aberto: quem atende a categoria recebe na hora e manda orçamento.</p>
+              <button className="btn primary sm" style={{ justifySelf: 'start' }} onClick={() => nav('/pedir')}>Fazer pedido aberto</button>
+              <p className="hint">Você é profissional? <Link className="link" to="/entrar?perfil=profissional">Cadastre-se grátis</Link></p>
+            </div>
+          )}
       </section>
 
       <section className="section card" style={{ background: 'var(--indigo)', color: 'var(--creme)', display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -162,7 +169,7 @@ export function CategoryList() {
         {list.map(p => <ProCard key={p.id} pro={p} onClick={() => nav(`/profissional/${p.id}`)} />)}
       </div>
       {list.length === 0 && (
-        <Empty icon={cat.icon} title="Ninguém por aqui ainda" text="Faça um pedido aberto e avisamos os profissionais da categoria."
+        <Empty icon={cat.icon} title="Os primeiros profissionais desta categoria estão chegando" text="Faça um pedido aberto: assim que alguém da categoria entrar ou estiver disponível, recebe seu pedido e manda orçamento."
           action={<button className="btn primary sm" onClick={() => nav(`/pedir?cat=${id}`)}>Fazer pedido</button>} />
       )}
       {list.length > 0 && (
@@ -183,7 +190,7 @@ export function ProProfile() {
   if (!pro) return <main className="screen"><TopBar title="Profissional" /><Empty title="Profissional não encontrado" /></main>
   const fav = state.favorites.includes(pro.id)
   const isMe = user?.uid === pro.id
-  const canReport = pro.real && user && !isMe
+  const canReport = user && !isMe
 
   return (
     <main className="screen no-tabs">
@@ -250,18 +257,15 @@ export function ProProfile() {
       {reporting && <ReportDialog targetUid={pro.id} targetType="perfil" targetName={pro.name} onClose={() => setReporting(false)} />}
 
       <div className="sticky-cta">
-        {!pro.real
-          ? <p className="form-msg" style={{ background: 'var(--indigo-soft)', color: 'var(--indigo)', margin: 0 }}>Este é um <b>perfil de exemplo</b> para mostrar como o app funciona. Faça um pedido aberto e os profissionais reais da categoria respondem.</p>
-          : isMe
-            ? <p className="form-msg ok" style={{ margin: 0 }}>É assim que os clientes veem o seu perfil.</p>
-            : <div className="btn-row">
-              <button className="btn soft" style={{ flex: '0 0 auto', width: 54, padding: 0 }} aria-label="Conversar"
-                onClick={() => nav(user ? `/conversas/${convId(user.uid, pro.id)}?pro=${pro.id}` : `/entrar?perfil=cliente&volta=${encodeURIComponent('/profissional/' + pro.id)}`)}>
-                <MessageCircle size={20} />
-              </button>
-              <button className="btn primary" onClick={() => nav(`/pedir?pro=${pro.id}`)}>Pedir orçamento</button>
-            </div>}
-        {!pro.real && <button className="btn primary" style={{ marginTop: 10 }} onClick={() => nav(`/pedir?cat=${pro.categoryIds[0]}`)}>Fazer pedido aberto em {catById(pro.categoryIds[0]).name}</button>}
+        {isMe
+          ? <p className="form-msg ok" style={{ margin: 0 }}>É assim que os clientes veem o seu perfil.</p>
+          : <div className="btn-row">
+            <button className="btn soft" style={{ flex: '0 0 auto', width: 54, padding: 0 }} aria-label="Conversar"
+              onClick={() => nav(user ? `/conversas/${convId(user.uid, pro.id)}?pro=${pro.id}` : `/entrar?perfil=cliente&volta=${encodeURIComponent('/profissional/' + pro.id)}`)}>
+              <MessageCircle size={20} />
+            </button>
+            <button className="btn primary" onClick={() => nav(`/pedir?pro=${pro.id}`)}>Pedir orçamento</button>
+          </div>}
       </div>
     </main>
   )
@@ -273,7 +277,7 @@ export function QuoteRequest() {
   const [params] = useSearchParams()
   const { user, profile } = useAuth()
   const direct = proById(params.get('pro'))
-  const pro = direct?.real ? direct : null // perfis de exemplo não recebem pedidos
+  const pro = direct || null
   const [form, setForm] = useState({
     categoryId: params.get('cat') || pro?.categoryIds[0] || direct?.categoryIds[0] || '',
     title: '', description: '', when: 'Esta semana', bairro: profile?.bairro || ''
