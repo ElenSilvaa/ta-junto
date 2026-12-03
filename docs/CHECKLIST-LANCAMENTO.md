@@ -38,3 +38,4 @@ Custo de tudo marcado como 🔴: **R$ 0** (exceto domínio próprio, que é opci
 16. Pagamento com ativação automática do plano
 17. Busca por distância real (localização do cliente)
 18. Publicação na Play Store
+19. **Cadastrar categorias pelo backoffice** — criar, renomear, escolher ícone e grupo, ativar/desativar, sem precisar mexer no código (as categorias passam a ficar no banco; a bolinha de "nova" e os ícones de marketing continuam automáticos).
