@@ -10,7 +10,7 @@ import { initialsOf } from '../auth'
 import { useAuth, errorText } from '../auth'
 import { useStore } from '../store'
 import { CATEGORIES } from '../data/mock'
-import { byGroup } from '../config/categories'
+import { byGroup, catClass } from '../config/categories'
 import { PLANS, planById, priceLabel } from '../config/plans'
 import { Logo, Icon, TopBar } from '../components/ui'
 
@@ -270,7 +270,7 @@ function ProOnboarding() {
               <h3 className="group-title">{g.name}</h3>
               <div className="cats list">
                 {g.items.map(c => (
-                  <button type="button" key={c.id} className="cat" aria-pressed={f.categoryIds.includes(c.id)} onClick={() => toggleCat(c.id)}
+                  <button type="button" key={c.id} className={catClass(c)} aria-pressed={f.categoryIds.includes(c.id)} onClick={() => toggleCat(c.id)}
                     style={f.categoryIds.includes(c.id) ? { boxShadow: 'inset 0 0 0 2px var(--indigo)' } : undefined}>
                     <span className="ico"><Icon name={c.icon} /></span>{c.name}
                   </button>

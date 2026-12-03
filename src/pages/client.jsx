@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Bell, Search as SearchIcon, Heart, MessageCircle, Clock, MapPin, ShieldCheck, Check, X } from 'lucide-react'
 import { CATEGORIES } from '../data/mock'
-import { POPULAR, byGroup } from '../config/categories'
+import { POPULAR, byGroup, catClass, isNewCategory } from '../config/categories'
 import { useMyRequests, useRequest, useQuotes, createRequest, acceptQuote, cancelRequest, sendMessage, convId } from '../data/live'
 import { useStore, proById, money, timeAgo } from '../store'
 import { Logo, Icon, TopBar, Avatar, Rating, ProCard, Empty, catById, useToast, useAllPros, featuredFirst } from '../components/ui'
@@ -57,7 +57,7 @@ export function ClientHome() {
         <div className="section-head"><h2>Categorias</h2><Link to="/buscar">Ver todas</Link></div>
         <div className="cats">
           {POPULAR.map(catById).map(c => (
-            <button key={c.id} className="cat" onClick={() => nav(`/categoria/${c.id}`)}>
+            <button key={c.id} className={catClass(c)} onClick={() => nav(`/categoria/${c.id}`)} aria-label={isNewCategory(c) ? `${c.name} (nova)` : undefined}>
               <span className="ico"><Icon name={c.icon} /></span>{c.name}
             </button>
           ))}
@@ -122,7 +122,7 @@ export function ClientSearch() {
               {!q.trim() && <h3 className="group-title">{g.name}</h3>}
               <div className="cats list">
                 {g.items.map(c => (
-                  <button key={c.id} className="cat" onClick={() => nav(`/categoria/${c.id}`)}>
+                  <button key={c.id} className={catClass(c)} onClick={() => nav(`/categoria/${c.id}`)} aria-label={isNewCategory(c) ? `${c.name} (nova)` : undefined}>
                     <span className="ico"><Icon name={c.icon} /></span>{c.name}
                   </button>
                 ))}

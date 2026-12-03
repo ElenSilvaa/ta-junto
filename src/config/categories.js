@@ -1,5 +1,7 @@
 // Categorias de serviço da TÁ JUNTO, organizadas em grupos.
 // Para criar uma categoria: adicione aqui (id sem acento, nome, ícone do Lucide e grupo).
+// Coloque também  novaDesde: 'AAAA-MM-DD'  (o dia em que entrou): a categoria ganha a bolinha
+// coral de "nova" por 30 dias e depois ela some sozinha.
 // Não mude o "id" de uma categoria que já tem prestadores: é ele que fica gravado no banco.
 // Depois rode `node scripts/export-icons.mjs` para gerar os ícones de marketing.
 
@@ -90,6 +92,15 @@ export const CATEGORIES = [
 
   { id: 'outros', name: 'Outros', icon: 'LayoutGrid', group: 'outros' }
 ]
+
+// Categoria nova = adicionada há menos de 30 dias (campo novaDesde)
+const NEW_DAYS = 30
+export const isNewCategory = c => {
+  if (!c?.novaDesde) return false
+  const since = new Date(c.novaDesde + 'T00:00:00')
+  return Date.now() - since.getTime() < NEW_DAYS * 864e5
+}
+export const catClass = c => `cat${isNewCategory(c) ? ' is-new' : ''}`
 
 // As 8 que aparecem na tela inicial
 export const POPULAR = ['eletrica', 'encanamento', 'limpeza', 'pedreiro', 'baba', 'petsitter', 'beleza', 'aulas']
