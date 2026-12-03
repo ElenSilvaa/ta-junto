@@ -6,6 +6,7 @@ Tudo o que for exportado para divulgação (posts, stories, apresentações) fic
 
 - `simbolo-fundo-indigo.png` — símbolo (aperto de mão) no quadrado índigo. É o ícone do app.
 - `simbolo-fundo-branco.png` — símbolo em índigo e coral, sem fundo.
+- `previa-do-link.png` — imagem que aparece quando o link do app é compartilhado (1200×630). Gerada por `node scripts/make-og.mjs`.
 - Trocou o símbolo? Substitua os arquivos e rode `node scripts/make-icons.mjs` para gerar de novo os ícones do app (favicon, Android, iPhone e notificações).
 
 ## Ícones (`icones/`)
