@@ -31,7 +31,9 @@ Todos em SVG: aumentam sem perder qualidade e abrem no Figma, Illustrator, Canva
 ## Posts (`posts/`)
 
 - `chamada-prestadores-feed.png` (1080×1350, feed do Instagram) e `chamada-prestadores-stories.png` (1080×1920, stories) — “Ei, prestador! Cadastre seu serviço grátis”.
-- Os `.svg` ao lado são a versão editável (abre no Figma/Illustrator). Para mudar textos e gerar de novo: `node scripts/make-post-prestadores.mjs`.
+- `chamada-clientes-feed.png` e `chamada-clientes-stories.png` — “Precisou? Tá junto!”, faixas coral, para clientes.
+- `novidade-no-ar-feed.png` e `novidade-no-ar-stories.png` — “Tá sabendo da novidade? O Tá Junto está no ar!”, faixas lima, anúncio geral.
+- Os `.svg` ao lado são a versão editável (abre no Figma/Illustrator). Para mudar textos ou criar outra campanha, edite a lista `CAMPANHAS` em `scripts/make-posts.mjs` e rode `node scripts/make-posts.mjs`.
 
 ## Outros arquivos
 
