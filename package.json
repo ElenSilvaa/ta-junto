@@ -20,7 +20,10 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
+    "@expo-google-fonts/dm-sans": "^0.2.3",
+    "@expo-google-fonts/plus-jakarta-sans": "^0.2.3",
     "@firebase/rules-unit-testing": "^4.0.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@vitejs/plugin-react": "^4.3.4",
     "firebase-tools": "^13.35.1",
     "sharp": "^0.33.5",

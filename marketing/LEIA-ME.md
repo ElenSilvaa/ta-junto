@@ -28,6 +28,11 @@ Todos em SVG: aumentam sem perder qualidade e abrem no Figma, Illustrator, Canva
 - Atenção: azul, coral e creme usam tons levemente diferentes da paleta oficial (`#2f2d75`, `#ec6345`, `#f5eedc` em vez de `#302B78`, `#FF633F`, `#F7EBD8`). Os ícones novos seguem esses tons para combinar com os antigos.
 - Desenhos base: [Lucide Icons](https://lucide.dev), licença ISC, uso livre inclusive comercial.
 
+## Posts (`posts/`)
+
+- `chamada-prestadores-feed.png` (1080×1350, feed do Instagram) e `chamada-prestadores-stories.png` (1080×1920, stories) — “Ei, prestador! Cadastre seu serviço grátis”.
+- Os `.svg` ao lado são a versão editável (abre no Figma/Illustrator). Para mudar textos e gerar de novo: `node scripts/make-post-prestadores.mjs`.
+
 ## Outros arquivos
 
 - `instagram-lancamento.html`: rascunho dos posts de lançamento.
